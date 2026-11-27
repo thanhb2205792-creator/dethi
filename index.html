@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thi Thử Sát Hạch CNTT - Đề Ngẫu Nhiên 40 Câu (30 Phút)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --warning: #f59e0b;
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f0f9ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Blobs */
+        .bg-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.5;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+        .shape-1 { width: 400px; height: 400px; background: #c7d2fe; top: -100px; left: -100px; }
+        .shape-2 { width: 350px; height: 350px; background: #bae6fd; bottom: -50px; right: -50px; animation-delay: 3s; }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(30px) scale(1.05); }
+        }
+
+        /* Sticky Top Header & Timer */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            padding: 12px 24px;
+        }
+
+        .top-bar-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        .brand-title h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-title span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .status-pills {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .timer-pill {
+            background: #eef2ff;
+            color: var(--primary);
+            border-color: #c7d2fe;
+            font-variant-numeric: tabular-nums;
+            font-size: 16px;
+        }
+
+        .timer-pill.warning {
+            background: #fef3c7;
+            color: #d97706;
+            border-color: #fde68a;
+            animation: pulse 1.5s infinite;
+        }
+
+        .timer-pill.danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Main Layout */
+        .main-wrapper {
+            max-width: 1100px;
+            margin: 28px auto 0;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: slideUp 0.4s forwards;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.08);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .q-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .q-badge {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+
+        .q-title {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.55;
+            color: var(--text-main);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 13px 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .option-item:hover {
+            background: #eef2ff;
+            border-color: #a5b4fc;
+            transform: translateX(4px);
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-right: 14px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-text {
+            font-size: 15px;
+            line-height: 1.45;
+            color: var(--text-main);
+        }
+
+        /* Selected State */
+        .option-item.selected {
+            background: #eef2ff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+        }
+
+        .option-item.selected .option-letter {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.08);
+        }
+
+        /* Result States */
+        .option-item.correct {
+            background: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: #065f46;
+            font-weight: 600;
+        }
+        .option-item.correct .option-letter {
+            background: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white !important;
+        }
+
+        .option-item.wrong {
+            background: var(--danger-bg) !important;
+            border-color: var(--danger) !important;
+            color: #991b1b;
+            animation: headShake 0.4s ease;
+        }
+        .option-item.wrong .option-letter {
+            background: var(--danger) !important;
+            border-color: var(--danger) !important;
+            color: white !important;
+        }
+
+        @keyframes headShake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Sidebar Navigator */
+        .sidebar {
+            position: sticky;
+            top: 85px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .nav-dot {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-dot:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.08);
+        }
+
+        .nav-dot.answered {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .nav-dot.nav-correct {
+            background: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white !important;
+        }
+
+        .nav-dot.nav-wrong {
+            background: var(--danger) !important;
+            border-color: var(--danger) !important;
+            color: white !important;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+            display: none;
+        }
+        .btn-danger:hover {
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-main);
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* Result Banner Modal-like Card */
+        .result-banner {
+            display: none;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            color: white;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 24px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(30, 27, 75, 0.25);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .result-score {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 8px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .stat-box span {
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            display: block;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-shape shape-1"></div>
+<div class="bg-shape shape-2"></div>
+
+<header class="top-bar">
+    <div class="top-bar-inner">
+        <div class="brand">
+            <div class="brand-icon">IT</div>
+            <div class="brand-title">
+                <h1>THI THỬ SÁT HẠCH CNTT</h1>
+                <span id="mode-subtitle">Đề ngẫu nhiên 40 câu • Ngân hàng chuẩn hóa</span>
+            </div>
+        </div>
+
+        <div class="status-pills">
+            <div class="pill" id="progress-pill">
+                📝 <span id="answered-count">0</span>/<span id="total-count">40</span> câu
+            </div>
+            <div class="pill timer-pill" id="timer-pill">
+                ⏱️ <span id="timer-display">30:00</span>
+            </div>
+        </div>
+    </div>
+    <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+</header>
+
+<main class="main-wrapper">
+    <div class="quiz-area">
+        <div class="result-banner" id="result-banner">
+            <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8;">Kết Quả Bài Thi</div>
+            <div class="result-score" id="score-text">0 / 40</div>
+            <p id="result-message" style="font-size: 15px; color: #e2e8f0; max-width: 500px; margin: 0 auto;"></p>
+            <div class="result-stats">
+                <div class="stat-box"><span id="stat-correct" style="color: #34d399;">0</span>Câu đúng</div>
+                <div class="stat-box"><span id="stat-wrong" style="color: #f87171;">0</span>Câu sai</div>
+                <div class="stat-box"><span id="stat-time">00:00</span>Thời gian làm</div>
+            </div>
+        </div>
+
+        <div id="questions-container"></div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="sidebar-title">
+            <span>Bảng câu hỏi</span>
+            <span id="sidebar-ratio" style="color: var(--primary);">0/40</span>
+        </div>
+        <div class="nav-grid" id="nav-grid"></div>
+
+        <button class="btn btn-primary" id="btn-submit" onclick="submitExam()">
+            🚀 Nộp bài & Chấm điểm
+        </button>
+        <button class="btn btn-danger" id="btn-retry-wrong" onclick="retryWrongQuestions()">
+            🔄 Làm lại các câu sai
+        </button>
+        <button class="btn btn-outline" onclick="startNewRandomExam()">
+            🎲 Tạo đề mới (40 câu)
+        </button>
+    </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Ngân hàng câu hỏi chuẩn hóa từ bộ 460 câu ôn thi sát hạch CNTT
+const QUESTION_BANK = [{"q": "Trong bảng tính MS Excel, tại ô A2 có giá trị chuỗi \"a\", tại ô B2 gõ công thức =5/A2 cho kết quả:", "a": ["#DIV/0!", "5", "#Value!", "0"], "correct": 2}, {"q": "Dưới góc độ địa lý, mạng máy tính được phân biệt thành:", "a": ["Mạng diện rộng, mạng toàn cầu, mạng toàn cục", "Mạng cục bộ, mạng toàn cục, mạng toàn cầu", "Mạng cục bộ, mạng diện rộng, mạng toàn cầu", "Mạng cục bộ, mạng diện rộng, mạng toàn cục"], "correct": 2}, {"q": "Muán tính trung bình của hàng hay cột, ta sử dụng hàm nào trong số các hàm dưới đây:", "a": ["Hàm TOTAL(SUM) / SUM()", "Hàm Average()", "Hàm SUM(TOTAL) / TOTAL()", "Hàm Medium()"], "correct": 1}, {"q": "Công thức INT(123/2) cho kết quả là:", "a": ["Công thức sai", "61", "60", "62"], "correct": 1}, {"q": "Phương pháp nào nhanh nhất cho phép bạn xem hai hoặc nhiều Web site trên trình duyệt của bạn?", "a": ["Nhập địa chỉ mới của Web site vào thanh địa chỉ trên trang hiện tại", "Bắt đầu một phiên làm việc khác trên trình duyệt.", "Mở một thẻ mới và nhập địa chỉ của Web site.", "Thiết lập một màn hình riêng rẽ để mở một cửa sổ mới cho trình duyệt Web"], "correct": 2}, {"q": "Trong bảng tính Excel, tại ô A2 có sẵn giá trị số 25 ; Tại ô B2 gõ vào công thức =SQRT(A2) thì nhận được kết quả:", "a": ["0", "#VALUE!", "#NAME!", "5"], "correct": 3}, {"q": "Công thức MOD(8*3/2,7) cho kết quả quả:", "a": ["2", "1", "5", "3"], "correct": 2}, {"q": "Trong soạn thảo Word, muốn trình bày văn bản trong khổ giấy theo hướng ngang ta chọn mục :", "a": ["Left", "Portrait", "Right", "Landscape"], "correct": 3}, {"q": "Trong màn hình Desktop ta có thể:", "a": ["Tạo / xóa tập tin.", "Tất cả đều đúng", "Tạo / xóa thư mục.", "Tạo / xóa Shortcut."], "correct": 1}, {"q": "Công thức INT(7*5/2) cho kết quả là:", "a": ["17.5", "18", "Công thức sai", "17"], "correct": 3}, {"q": "Công thức INT(123.56,1) cho kết quả là:", "a": ["124", "123.5", "123.6", "Công thức sai"], "correct": 3}, {"q": "Trong PowerPoint, để chèn một bảng vào trong slide, bạn có thể:", "a": ["Trên thẻ Insert, trong nhóm Tables, chọn Table, Insert Table.", "Bất kỳ đáp án nào trên", "Thay đổi bố cục slide thành bố cục Title and Table.", "Trên thẻ Insert, trong nhóm Tables, chọn Table."], "correct": 0}, {"q": "Người và máy tính giao tiếp thông qua :", "a": ["Hệ điều hành", "Bàn phím và màn hình.", "Tất cả đều đúng", "RAM"], "correct": 1}, {"q": "Trong MS Word 2013, để chèn hình ảnh vào văn bản, ta thực hiện:", "a": ["Thẻ Data – Picture", "Thẻ Insert – Picture", "Thẻ Review – Picture", "Thẻ Fumulas – Picture"], "correct": 1}, {"q": "Trong MS Word 2013 để chèn một file dạng *.docx, *.xlsx vào văn bản, ta thực hiện:", "a": ["Format – Insert – Insert file", "Thẻ Insert – Text – Object – Text from file", "File – Insert – Insert file", "Thẻ Insert – Illustrations – Picture"], "correct": 1}, {"q": "Dung đã truy cập đến một Web site vào thứ ba tuần trước, trong trang Web này có công thức làm bánh mỳ thịt mà Dung đang muốn thử làm, nhưng hiện giờ cô ấy không thể nhớ URL. Dung nên làm gì?", "a": ["Nhấp chuột vào nút Refresh của trình duyệt.", "Thực hiện mới công việc tìm kiếm công thức làm bánh mỳ thịt và hy vọng cô ấy có thể tìm thấy công thức một lần nữa", "Tìm kiếm URL trong thư mục History.", "Nhấp chuột vào nút Back của trình duyệt cho đến khi cô ấy quay trở lại đúng trang muốn tìm kiếm."], "correct": 2}, {"q": "Trong MS Word 2013 để chèn header hoặc footer trên trang văn bản, ta thực hiện:", "a": ["Insert - Header and Footer", "View – Header and Footer", "Thẻ Insert - Header & Footer – nhấn nút Header hoặc Footer", "Format - Header and Footer"], "correct": 2}, {"q": "Bản vá lỗi phần mềm là gì ?", "a": ["Một mảnh nhỏ của phần mềm chỉ có sẵn trên Internet mà thường yêu cầu người sử dụng đăng nhập", "Một mảnh nhỏ của phần mềm được sử dụng để trả tiền cấp phép phù hợp và lệ phí bảo trì", "Một mảnh nhỏ của phần mềm được sử dụng để sửa chữa một vấn đề của một chương trình phần mềm", "Một mảnh nhỏ của phần mềm được sử dụng để cài đặt phần mềm bản quyền trên nhiều máy tính"], "correct": 2}, {"q": "Phần mở rộng nào sau đây là phần mở rộng của tập tin hình ảnh:", "a": [".BMP", ".DOCX", ".EXE", ".XLSX"], "correct": 0}, {"q": "Trong MS Word, chức năng của tổ hợp phím Ctrl + V dùng để:", "a": ["Chép nội dung trong bộ nhớ đệm (Clipboard) vào vị trí hiện hành của con trỏ đồng thời xoá khỏi Clipboard", "Chép khối đã được đánh dấu vào bộ nhớ đệm (Clipboard)", "Chép khối văn bản vừa được đánh dấu vào vùng nhớ đệm (Clipboard)", "Chép nội dung trong bộ nhớ đệm (Clipboard) vào vị trí hiện hành của con trỏ"], "correct": 3}, {"q": "Để tạo một slide giống hệt như slide hiện hành mà không phải thiết kế lại, người sử dụng :", "a": ["Insert; Duplicate Slide.", "Insert; New Slide.", "Không thực hiện được.", "Insert; Double Slide."], "correct": 0}, {"q": "Trong PowerPoint để thiết kế trình diễn ta dùng?", "a": ["Vào tab View-> click chọn Set Up Slide Show trong nhóm Set Up", "Vào tab Slide Show -> click chọn Set Up Slide Show", "Vào tab Animations-> click chọn Set Up Slide Show", "Vào tab Home-> click chọn Set Up Slide Show trong nhóm Set Up"], "correct": 1}, {"q": "Trong MS Word, để di chuyển về đầu tài liệu nhấn:", "a": ["<.Ctrl.> + <.Page Down.>.", "<.End.>.", "<.Page Down.>.", "<.Ctrl.>. + <.Home.>."], "correct": 3}, {"q": "Cho biết kết quả của công thức sau đây: =AND(OR(12>=10,73>=50, 48>=6),(32<3))", "a": ["Công thức sai", "3", "FALSE", "TRUE"], "correct": 2}, {"q": "Trong Windows, để thiết đặt lại hệ thống, ta chọn chức năng:", "a": ["Control Desktop", "Control Panel", "Control Windows", "Control System"], "correct": 1}, {"q": "Trong Excel, tại ô A2 có giá trị là dãy ký tự “TINHOC”. Tại ô B2 gõ công thức =RIGHT(A2;3) thì nhận được kết quả ?", "a": ["TIN", "TINHOC", "3", "HOC"], "correct": 3}, {"q": "Trong MS Word 2013, để chèn biểu đồ vào văn bản, ta thực hiện:", "a": ["Thẻ Insert - Illustrations – Chart", "Thẻ References – Illustrations – Chart", "Thẻ Mailings – Illustrations – Chart", "Thẻ Review – Illustrations – Chart"], "correct": 0}, {"q": "Trong PowerPoint, hãy liệt kê các phương pháp bạn có thể sử dụng để chèn biểu đồ vào trong slide.", "a": ["Thay đổi bố cục slide thành bố cục Title and Content, chọn biểu tượng Insert Chart.", "Bất kỳ đáp án nào trên", "Trên thẻ Insert, trong nhóm Illustrations, chọn Chart, chọn Insert Chart.", "Trên thẻ Insert, trong nhóm Illustrations, chọn Chart."], "correct": 3}, {"q": "Anh (chị) hiểu Virus tin học là gì ?", "a": ["Có khả năng phá hoại đối với các sản phẩm tin học", "Tất cả đều đúng", "Có khả năng tự dấu kín, tự sao chép để lây lan", "Là một chương trình máy tính do con người tạo ra"], "correct": 1}, {"q": "Trong MS Word, muốn tạo số thứ tự, tự động vào ở đầu mỗi đoạn văn bản, ta chọn chức năng:", "a": ["Symbol", "Bullets", "Numbering and Bullets", "Numbering"], "correct": 3}, {"q": "Trong MS Word 2013 để tìm và thay thế những định dạng đặc biệt, ta thực hiện:", "a": ["Thẻ Page Layout – Edit – nhấn nút Find/Replace – More – Format", "Thẻ Insert – Edit – nhấn nút Find/Replace – More – Format", "Thẻ Home – Editing – nhấn nút Find hoặc Replace – More – Format", "Thẻ Mailings – Edit – nhấn nút Find/Replace – More – Format"], "correct": 2}, {"q": "Khi nhập công thức trong Excel trước công thức phải có dấu:", "a": ["=", "/", "?", "*"], "correct": 0}, {"q": "Trong Excel, muốn chuyển đổi giữa địa chỉ tương đối và địa chỉ tuyệt đối trong công thức, ta sử dụng phím:", "a": ["F2", "F3", "F5", "F4"], "correct": 3}, {"q": "Khi đang làm việc với WinWord (Excel), nếu lưu tập tin vào đĩa, thì tập tin đó ?", "a": ["Luôn luôn ở trong thư mục My Documents", "Bắt buộc ở trong thư mục WINWORD (EXCEL)", "Luôn luôn ở trong thư mục OFFICE", "Cả 3 câu đều sai"], "correct": 3}, {"q": "Công thức MOD(6*3/2,7) cho kết quả:", "a": ["1", "5", "2", "3"], "correct": 2}, {"q": "Trong MS Word, để vẽ các hình khối đơn giản như đường thẳng, ô vuông, mũi tên,... ta chọn chức năng:", "a": ["Chart", "Standard", "Drawing", "Shapes"], "correct": 3}, {"q": "Công thức ROUND(1234.674,2) cho kết quả là:", "a": ["Công thức sai", "1234.67", "1234.68", "1234"], "correct": 1}, {"q": "Cái gì dưới đây là sự kết hợp giữa phần cứng và phần mềm, cho phép máy tính sử dụng trong 1 tổ chức chia sẻ dữ liệu, máy in và các tài nguyên khác:", "a": ["Hệ điều hành", "Mạng máy tính", "Phần mềm chia sẻ", "Cơ sở dữ liệu quan hệ"], "correct": 1}, {"q": "Trong MS Word, bôi đen một cụm từ trong văn bản đang soạn rồi lần lượt thực hiện thao tác. Nhấn tổ hợp phím Ctrl + B tiếp đến là Ctrl + I, cụm từ được bôi đen sẽ :", "a": ["Được in đậm", "Được gạch dưới", "Được in đậm và nghiêng", "Được in nghiêng"], "correct": 2}, {"q": "Trong MS PowerPoint, muốn chèn thêm một Slide mới ta nhấn tổ hợp phím:", "a": ["Nhấn Ctrl + M.", "Nhấn Ctrl + N.", "Nhấn Ctrl + O.", "Nhấn Ctrl + D."], "correct": 0}, {"q": "Trong MS Word, phím hay tổ hợp phím nào cho phép chuyển con nháy về đầu tài liệu:", "a": ["Ctrl + Page Up", "Phím Home", "Ctrl + Home", "Phím Page Up"], "correct": 2}, {"q": "Trong Excel, hàm MIN(-52, 20, -11, 23, -15) cho kết quả:", "a": ["20", "-52", "23", "-15"], "correct": 1}, {"q": "Hãy cho biết mạng xã hội là gì?", "a": ["Một loại trang web thường được duy trì bởi một cá nhân với các mục thường xuyên được bình luận, miêu tả các sự kiện, hoặc tài liệu nào đó.", "Một cấu trúc ảo được tạo bởi một số cá nhân được ràng buộc bởi một hoặc nhiều loại mối quan hệ cụ thể", "Một chương trình tìm kiếm tài liệu theo từ khóa cụ thể và trả về một danh sách các tài liệu có chứa từ khóa đó", "Một chương trình được sử dụng để tạo ra các trang web cộng tác, nâng cao trang web cộng đồng, và cung cấp hệ thống quản lý kiến thức"], "correct": 1}, {"q": "Trong MS Word 2013 để định dạng văn bản theo kiểu danh sách, ta thực hiện:", "a": ["Thẻ Home – Paragraph – nhấn vào nút Bullets hoặc Numbering", "Format - Bullets and Numbering", "Tools – Bullets and Numbering", "Edit - Bullets and Numbering"], "correct": 0}, {"q": "Khi đang sử dụng Windows, để lưu nội dung màn hình vào bộ nhớ Clipboard ta sử dụng các phím nào?", "a": ["ESC", "Print Screen", "Ctrl+Ins", "Ctrl+C"], "correct": 1}, {"q": "Trong các dạng địa chỉ sau đây, địa chỉ nào là địa chỉ tuyệt đối tại cột, tương đối tại hàng?", "a": ["$B$1:$D$10", "$B1: $D10", "B$1: D$10", "B$1: $D$10"], "correct": 2}, {"q": "Phần mềm gián điệp (Spyware) là gì?", "a": ["Một cơ sở dữ liệu lưu trữ các thiết lập và tùy chọn cho hệ điều hành Microsoft Windows và chứa thông tin và cài đặt cho phần cứng", "Một dịch vụ cung cấp cho người sử dụng mà không cần thanh toán trên cơ sở thử nghiệm mà thường bị giới hạn bởi bất kỳ sự kết hợp của các chức năng, tính sẵn có, hoặc thuận tiện", "Một chương trình có thể sao chép chính nó và lây nhiễm sang một máy tính mà không được phép", "Một công nghệ, chẳng hạn như phần mềm theo dõi, bí mật giám sát, ngăn chặn, hoặc mất kiểm soát sự tương tác của người dùng với máy tính"], "correct": 3}, {"q": "Thiết bị lưu trữ nào thường được dùng để sao lưu dữ liệu:", "a": ["Ổ đĩa mạng", "CD –ROM", "Ổ đĩa cứng", "Ổ băng"], "correct": 2}, {"q": "Trong Windows, từ Shortcut có ý nghĩa gì?", "a": ["Xóa một đối tượng được chọn tại màn hình nền", "Đóng các cửa sổ đang mở", "Tất cả đều sai", "Tạo đường tắt để truy cập nhanh"], "correct": 3}, {"q": "Trong khi đang soạn thảo văn bản Word, tổ hợp phím Ctrl + V thường được sử dụng để :", "a": ["Cắt một đoạn văn bản", "Sao chép một đoạn văn bản", "Cắt và sao chép một đoạn văn bản", "Dán một đoạn văn bản từ Clipboard"], "correct": 3}, {"q": "Trong bảng tính MS Excel, để giữ cố định hàng hoặc cột trong cửa sổ soạn thảo, ta đánh dấu hàng hoặc cột, chọn:", "a": ["Thẻ Page Layout – Freeze Panes", "Thẻ Review – Freeze Panes", "Thẻ Home – Freeze Panes", "Thẻ View – Freeze Panes"], "correct": 3}, {"q": "Trong PowerPoint, hiệu ứng chuyển trang Slide là:", "a": ["Trigger", "Transitions", "Animations", "Switch Slide"], "correct": 1}, {"q": "Những công cụ được sử dụng cho giáo dục từ xa trên nền web không có tương tác mặt đối mặt?", "a": ["Social networking (Mạng xã hội)", "E-learning (Học trực tuyến)", "Podcasting (Hệ thống trình cung cấp nội dung trên Internet: tài liệu, âm thanh, hình ảnh, video ..)", "Home schooling (Dạy học tại nhà)"], "correct": 1}, {"q": "Trong Excel, để đổi chữ thường thành chữ IN HOA, ta chọn:", "a": ["Hàm Upper", "Hàm Proper", "Hàm Lower", "Tất cả đều đúng"], "correct": 0}, {"q": "Trong MS Word, các kí hiệu ' @ & 7 ... được sử dụng từ nhóm lệnh:", "a": ["Home; Symbol", "Insert; Shapes", "Insert; Pictures", "Insert; Symbol"], "correct": 3}, {"q": "Trong MS Word, muốn bật/tắt thanh thước (Ruler) trên màn hình soạn thảo, ta thực hiện:", "a": ["Chọn nhóm lệnh Design; Ruler", "Chọn nhóm lệnh Format; Ruler", "Chọn nhóm lệnh Insert; Ruler", "Chọn nhóm lệnh View; Ruler"], "correct": 3}, {"q": "Những hành động làm giảm nguy cơ căng mắt?", "a": ["Thiết lập màn hình phải đối diện với cửa sổ", "Sử dụng các thiết lập màn hình sáng nhất có thể", "Ngồi khoảng 12 \" từ màn hình của bạn", "Có mức độ giữa đôi mắt của bạn với phần trên của màn hình của bạn"], "correct": 3}, {"q": "Phương thức thông tin nào giúp 1 nhóm người có thể gặp mặt đồng thời trong thời gian làm việc", "a": ["cung cấp thông tin trực tuyến", "viết blog", "thư điện tử", "đàm thoại truyền hình"], "correct": 3}, {"q": "Tùy chọn nào là biện pháp bảo mật hiệu quả cho một doanh nghiệp?", "a": ["Sử dụng hệ điều hành khác nhau", "Định kỳ thay đổi tên người dùng", "Sử dụng một máy chủ sao chép", "Định kỳ thay đổi mật khẩu"], "correct": 3}, {"q": "Nếu bạn chọn bảng mã là Unicode, kiểu gõ là Vni (hay Telex) từ phần phần mềm gõ tiếng Việt (Unikey, VietKey) thì font chữ nào được sử dụng:", "a": ["VNI-Times.", ".Vntime.", "TCVN3 (ABC).", "Times New Roman."], "correct": 3}, {"q": "Trong danh sách tiền tố SI của đơn vị đo lường thông tin, đâu là danh sách theo thứ tự từ nhỏ đến lớn?", "a": ["Kg, mega, giga, tera", "Giga, kg, mega, tera", "Kg, mega, tera, giga", "Tera, giga, kg, mega"], "correct": 0}, {"q": "Tùy chọn bảo vệ sự riêng tư và bảo mật trực tuyến cá nhân?", "a": ["Luôn luôn sử dụng địa chỉ e-mail của bạn khi giao tiếp chi tiết thẻ tín dụng", "Sử dụng một địa chỉ e-mail riêng cho các mặt hàng không cá nhân, và sử dụng một bí danh thay vì tên của bạn", "Để lại thông tin cá nhân chỉ trong một nơi công cộng như một máy tính tại một quán cà phê công cộng", "Luôn luôn sử dụng địa chỉ email chính của bạn khi giao tiếp trong các diễn đàn công cộng"], "correct": 1}, {"q": "Trong bảng tính Excel, điều kiện trong hàm IF được phát biểu dưới dạng một phép so sánh. Khi cần so sánh khác nhau thì sử dụng kí hiệu nào?", "a": ["&", "><", "#", "&lt;&gt;"], "correct": 3}, {"q": "Trong MS Word, để lặp lại hàng tiêu đề của bảng biểu (Table) ở đầu mỗi trang mới, ta chọn chức năng:", "a": ["Convert to Repeat Heading", "Header Rows", "Repeat Header Rows", "Header Repeat"], "correct": 2}, {"q": "Chọn phát biểu đúng nhất về Header?", "a": ["Nó chỉ hiển thị ở trang đầu tiên.", "Nó là tiêu đề chính của tài liệu.", "Nó hiển thị ở đầu tất cả các trang, chứa thông tin như Tác Giả, Ngày Tháng Năm, Tên File...", "Nó hiển thị ở cuối tất cả các trang."], "correct": 2}, {"q": "Các Font nào sau đây tương thích với bảng mã Unicode ?", "a": ["VNI-Times; .Vn Times", "Times New Roman; VNI-Times", "VNI- Times; Arial", "Times New Roman; Arial"], "correct": 3}, {"q": "Trong MS Word, muốn gõ các chỉ số trong toán học như a<sup>2</sup> + b<sup>2</sup>, ta chọn chức năng:", "a": ["Superscript", "Symbol", "Subscript", "Nhấn tổ hợp phím Ctrl + ="], "correct": 0}, {"q": "Trong PowerPoint bạn có thể xóa các slide trong tất cả các chế độ View, ngoại trừ", "a": ["Outline View.", "Slide Sorter View", "Slide Show View, Reading View", "Chỉ ngoại trừ chế độ Slide Show View"], "correct": 3}, {"q": "Các đối số của hàm trong Excel được ngăn cách với nhau bởi dấu:", "a": [";", "?", ",", "Tùy thuộc vào sự lựa chọn của người sử dụng"], "correct": 3}, {"q": "Thiết bị nào sau đây hoạt động như một thiết bị đầu ra ?", "a": ["Máy Projector", "Bàn phím", "Máy Quay kỹ thuật số", "Con chuột"], "correct": 0}, {"q": "Trong Excel hàm DAY(A5) [Trong đó A5 = 18/05/2008] trả về:", "a": ["Ngày tháng hiện tại của hệ thống", "Số tháng trong năm của biến ngày tháng A5 là 05", "Số năm của biến ngày tháng A5 là 2008", "Số ngày trong tháng của biến ngày tháng A5 là 18"], "correct": 3}, {"q": "Khi đang làm việc với Windows, muốn xem tổ chức các tập tin và thư mục trên đĩa, ta có thể sử dụng:", "a": ["My Computer hoặc My Network Places", "My Computer hoặc Windows Explorer", "Windows Explorer hoặc Recycle Bin", "My Computer hoặc Recycle Bin"], "correct": 1}, {"q": "Trong Excel, để xuống dòng trong cùng một ô, ta ấn tổ hợp phím :", "a": ["Shift – Enter.", "Ctrl – Enter.", "Alt – Enter.", "Ctrl – Shift – Enter."], "correct": 2}, {"q": "Trong soạn thảo Word, muốn trình bày văn bản trong khổ giấy theo hướng ngang ta chọn mục:", "a": ["Landscape", "Right", "Left", "Portrait"], "correct": 0}, {"q": "Trong MS Excel, khi nhập dữ liệu kiểu ngày tháng vào một ô, dữ liệu này được xem là hợp lệ nếu mặc nhiên:", "a": ["Nằm bên phải của ô", "Nằm bên trái của ô", "Nằm tùy ý trong ô", "Nằm giữa ô"], "correct": 0}, {"q": "Trong khi làm việc với Word, tổ hợp phím tắt nào cho phép chọn tất cả văn bản đang soạn thảo:", "a": ["Alt + A", "Alt + F", "Ctrl + A", "Ctrl + F"], "correct": 2}, {"q": "Điều gì xảy ra khi nhấn Ctrl + N trong một chương trình Office?", "a": ["Một tập tin mới để trống được tạo", "Một phiên bản làm việc mới của chương trình được bắt đầu", "Xuất hiện màn hình tạo một File mới", "Màn hình lưu trữ một tài liệu mới xuất hiện"], "correct": 0}, {"q": "Loại tập tin thường chiếm không gian đĩa cứng ít nhất ?", "a": ["Văn bản", "Hình ảnh", "Âm nhạc", "Video"], "correct": 0}, {"q": "Trong Windows, khi xóa file hoặc folder thì nó được lưu trong Recycle Bin, muốn xóa hẳn file hoặc folder ta bấm tổ hợp phím ?", "a": ["Ctrl+Del", "Cả 3 câu đều sai", "Shift+Del", "Alt+Del"], "correct": 2}, {"q": "Trong Excel, hàm YEAR(\"19-08-2008\") cho kết quả:", "a": ["19", "08", "2008", "Tất cả đều sai"], "correct": 2}, {"q": "Công thức ROUND(1235.896,1) cho kết quả là:", "a": ["1236", "1235.9", "1230", "1235.8"], "correct": 1}, {"q": "Trong khi soạn thảo văn bản, nếu kết thúc 1 đoạn (Paragraph) và muốn sang 1 đoạn mới :", "a": ["Bấm tổ hợp phím Shift - Enter", "Bấm phím Enter", "Bấm tổ hợp phím Ctrl - Enter", "Word tự động, không cần bấm phím"], "correct": 1}, {"q": "Trong MS Word 2013 để chuyển đổi giữa chế độ gõ chèn và chế độ gõ đè, ta thực hiện:", "a": ["Vào MS Office Button – Word Options – Advance – bỏ chọn mục Use Overtype Mode", "Nhấn phím CapsLock", "Nhấn phím Insert", "Vào MS Office Button – Word Options – Advance – bỏ chọn mục Use Smart cut and paste"], "correct": 2}, {"q": "Trong MS PowerPoint, chế độ nào dùng để xem một Slide duy nhất:", "a": ["Slide view.", "Normal view.", "Slide show.", "Outline view."], "correct": 2}, {"q": "Trong chế độ tạo bảng (Table) của Ms Word, muốn tách một ô thành nhiều ô, ta chọn chức năng:", "a": ["Wrap Cells", "Split Cells", "Split Table", "Merge Cells"], "correct": 1}, {"q": "Trong WinWord, để soạn thảo một công thức toán học phức tạp, ta thường dùng công cụ", "a": ["Microsoft Equation", "Ogranization Art", "Ogranization Chart", "Word Art"], "correct": 0}, {"q": "Trong MS Excel, giả sử tại ô B5 có công thức = A1+$B$2+C$3. Sau khi sao chép công thức đó từ ô B5 đến ô D8 sẽ có công thức", "a": ["= A4 + $B$2 + C$3", "= Báo lỗi", "= C1 + $B$2 + E$3", "= C4 + $B$2 + E$3"], "correct": 3}, {"q": "Loại phần mềm độc hại nào phải tự gắn vào một chương trình hiện hành?", "a": ["Trojan", "Worms", "Security Threads", "Virus"], "correct": 3}, {"q": "Máy tính đang kết nối Internet, sử dụng siêu liên kết (Hyperlink) trong MS PowerPoint sẽ cho phép người dùng liên kết đến:", "a": ["Chỉ các slide đã có trong giáo án đang soạn thảo.", "Chỉ các tập tin có sẵn trong các ổ đĩa của máy tính đang soạn thảo.", "Tất cả các tập tin, các slide đã có trong máy và các trang Web.", "Chỉ các trang Web có trên mạng."], "correct": 2}, {"q": "Câu nào sau đây sai? Khi nhập dữ liệu vào bảng tính Excel thì:", "a": ["Dữ liệu kiểu ngày tháng sẽ mặc nhiên căn thẳng lề phải", "Dữ liệu kiểu số sẽ mặc nhiên căn thẳng lề trái", "Dữ liệu kiểu thời gian sẽ mặc nhiên căn thẳng lề phải", "Dữ liệu kiểu kí tự sẽ mặc nhiên căn thẳng lề trái"], "correct": 1}, {"q": "Cái gì có thể giảm khi máy tính được kết nối mạng?", "a": ["Sức mạnh xử lý của máy tính", "Dung lượng lưu trữ tập tin", "Khả năng giao tiếp", "Quyền tự chủ và riêng tư"], "correct": 3}, {"q": "Thiết bị xuất chuẩn của máy tính là:", "a": ["Máy in", "Màn hình", "Bàn phím.", "Con chuột."], "correct": 1}, {"q": "Cho biết kết quả của công thức sau đây: =AND(15>=3, 12>=13, 28>=26)", "a": ["Cho kết quả khác", "2", "FALSE", "TRUE"], "correct": 2}, {"q": "Hãy cho biết giao thức truyền thông điện tử là gì?", "a": ["Một tập hợp các tiêu chuẩn hoặc quy định cho phép các máy tính giao tiếp", "Một tập các chương trình máy tính, thường là phần mềm ứng dụng, có chức năng tương tự nhau", "Một tập hợp các quy ước xã hội để tạo điều kiện tương tác qua mạng", "Một phương pháp hiệu quả để giải quyết một vấn đề bằng cách sử dụng một tập các hướng dẫn"], "correct": 0}, {"q": "Trong Microsoft Word, tổ hợp phím Ctrl + E dùng để:", "a": ["Canh trái cho đoạn văn bản đã chọn.", "Canh giữa cho đoạn văn bản đã chọn", "Mở cửa sổ tìm kiếm văn bản của Microsoft Word", "Mở tập tin văn bản."], "correct": 1}, {"q": "Trong MS PowerPoint, chọn cách in nào sau đây cho phép in nhiều slide trên 1 trang giấy", "a": ["Print Layout", "Scale to fit paper", "Frame Slide", "Handouts"], "correct": 3}, {"q": "Khi đang làm việc với Excel, tổ hợp phím nào cho phép ngay lập tức đưa con trỏ về ô đầu tiên (ô A1) của bảng tính ?", "a": ["Shift+Ctrl+Home", "Alt+Home", "Ctrl+Home", "Shift+Home"], "correct": 2}, {"q": "Nội dung sau đây sẽ an toàn nhất khi trao đổi thông tin qua thư điện tử", "a": ["tên truy cập và mật khẩu vào trang web trả tiền", "số thẻ tín dụng", "thông tin cá nhân", "URL trang web miễn phí"], "correct": 3}, {"q": "Các loại sau đây của phần mềm sẽ là thích hợp để giữ khách hàng hồ sơ thanh toán hóa đơn hàng tháng tại một công ty thẻ tín dụng?", "a": ["Powerpoint", "Bảng tính", "Cơ sở dữ liệu", "Xử lý văn bản"], "correct": 2}, {"q": "Khi nào bạn nên lên lịch quét virus ?", "a": ["Khi bạn bắt đầu thấy một số thông báo lỗi.", "Vào cuối mỗi tuần.", "Mỗi khi bạn tắt máy tính.", "Bất cứ khi nào bạn khởi động máy tính."], "correct": 0}, {"q": "Chế độ view nào sau đây không phải của PowerPoint?", "a": ["Slide Show View", "Reading View", "Presentation View", "Normal View"], "correct": 2}, {"q": "Điều nào sau đây rất có thể là một lợi ích của việc nâng cấp?", "a": ["Ít thời gian đào tạo", "Chi phí thấp hơn", "Các tính năng mới", "Yêu cầu phần cứng thấp hơn"], "correct": 2}, {"q": "Khả năng xử lý của máy tính phụ thuộc vào:", "a": ["Tốc độ CPU, dung lượng bộ nhớ RAM, Dung lượng và tốc độ ổ cứng.", "Hiện tượng phân mảnh đĩa.", "Tất cả các yếu tố", "Yếu tố đa nhiệm."], "correct": 2}, {"q": "Trong MS Word, muốn lưu văn bản với một tên khác, ta thực hiện:", "a": ["Nhấn phím F12", "Home; Save As", "File; Rename", "Ctrl + S"], "correct": 0}, {"q": "Thiết bị nào sau đây được gọi là thiết bị nhập chuẩn:", "a": ["Máy in", "Bàn phím", "Máy Scan", "Con chuột"], "correct": 1}, {"q": "Trong Excel hàm TODAY() trả về:", "a": ["Số năm của biến ngày tháng date", "Ngày tháng hiện tại của hệ thống", "Số ngày trong tháng của biến ngày tháng date", "Số tháng trong năm của biến ngày tháng date"], "correct": 1}, {"q": "Bạn bấm nút Reset khi máy tính bạn bị treo khi bạn cố mở một file tài liệu rất lớn. Để đảm bảo là các lỗi sẽ được sửa chữa, bạn nên chạy ứng dụng nào sau đây ngay khi vừa khởi động lại máy xong?", "a": ["ScanDisk.", "DriveSpace.", "Format Disk.", "Disk Defragmenter"], "correct": 0}, {"q": "file .Zip là gì?", "a": ["file back up.", "file chứa virus.", "file của chương trình chống viris (anti-virus)", "file nén (compressed file)."], "correct": 3}, {"q": "Cho biết kết quả của công thức sau đây: AND(5>=0, 2>=3, 8>=6)", "a": ["FALSE", "2", "TRUE", "Cho kết quả khác"], "correct": 0}, {"q": "Loại truyền thông nào là thích hợp nhất cho thư mà yêu cầu dấu vết giấy tờ", "a": ["Tin nhắn tức thời", "Thư điện tử", "Tin nhắn văn bản", "Hội nghị trực tuyến"], "correct": 1}, {"q": "Trong khi làm việc với Excel, để nhập vào công thức tính toán cho một ô, trước hết ta phải gõ:", "a": ["Dấu đô la ($)", "Dấu bằng (=)", "Dấu hai chấm (:)", "Dấu chấm hỏi (?)"], "correct": 1}, {"q": "Trong MS Word, để canh giữa 1 đoạn văn bản, người ta chọn đoạn văn bản và nhấn tổ hợp phím nào sau đây:", "a": ["Ctrl + C", "Alt + E", "Ctrl + E", "Ctrl + J"], "correct": 2}, {"q": "Trong khi làm việc với Word, tổ hợp phím tắt nào sau đây cho phép chọn tất cả văn bản đang soạn thảo:", "a": ["Ctrl + A", "Ctrl + All", "Ctrl + F", "Alt + A"], "correct": 0}, {"q": "Sử dụng chức năng nào để tạo một file PowerPoint mới từ 1 file PowerPoint có sẵn?", "a": ["Chức năng New trong tab File", "Chức năng Save As trong tab File", "Chức năng Save trong tab File", "Chức năng Save & Send trong tab File"], "correct": 1}, {"q": "Cách tốt nhất để tắt máy tính là gì?", "a": ["Nhấn công tắc nguồn trên thùng máy.", "Chọn Shut down từ nút Start và để cho nó hoàn tất quá trình.", "Nhấn tổ hợp phím CTRL+ALT+DELETE hai lần", "Nhấn ESC."], "correct": 1}, {"q": "Thành phần phần cứng nào bảo vệ máy tính của bạn khỏi nguy hại do điện khi chuyển giữa các hệ thống điện.", "a": ["Bộ triệt sóng", "Bộ nguồn", "Bộ lưu điện UPS", "Bộ chuyển đổi"], "correct": 2}, {"q": "Trong MS Word, muốn gõ các chỉ số trong công thức hóa học H<sub>2</sub>SO<sub>4</sub>, ta chọn chức năng:", "a": ["Nhấn tổ hợp phím Ctrl + Shift + =", "Symbol", "Superscript", "Subscript"], "correct": 3}, {"q": "Trong MS Word 2013 để bật/tắt hiển thị thanh thước kẻ trên cửa sổ soạn thảo, ta thực hiện:", "a": ["View – Show – đánh dấu/bỏ đánh dấu vào mục Ruler", "View – Ruler", "View – Outline", "Thẻ Insert – đánh dấu vào mục Ruler"], "correct": 0}, {"q": "Loại tài liệu bằng văn bản có thể được sử dụng mà không cần sự cho phép của bản quyền?", "a": ["Các tài liệu thương hiệu", "Tài liệu chưa được công bố", "Tài liệu có bản quyền", "Tài liệu phạm vi công cộng"], "correct": 3}, {"q": "Loại file gì không thể đưa vào tài liệu Word?", "a": ["video.", "diagram.", "graph.", "jpg."], "correct": 0}, {"q": "Để lựa chọn các vùng không liền kề nhau trong bảng tính, ta cần sử dụng chuột kết hợp với phím nào:", "a": ["Alt", "Ctrl và Shift", "Shift", "Ctrl"], "correct": 3}, {"q": "Trong MS Word, định dạng indent nào sau đây có dạng tất cả các dòng trong đoạn thụt vào so với lề trái của trang:", "a": ["Left indent", "First line indent", "Right indent", "Hanging indent"], "correct": 0}, {"q": "Cho biết kết quả của công thức sau đây: =AND(5>=0, 2>=3, 8>=6)", "a": ["TRUE", "FALSE", "2", "Cho kết quả khác"], "correct": 1}, {"q": "Công thức YEAR(DATE(98, 08, 18)) cho kết quả là", "a": ["18", "98", "8", "1998"], "correct": 3}, {"q": "Điều nào sau đây KHÔNG phải là một lý do để chia sẻ tài nguyên trên mạng?", "a": ["Để chuyển các tập tin và dữ liệu dễ dàng giữa các máy tính", "Mua máy in ít", "Phải trả tiền cho một kết nối Internet cho mỗi nhóm máy tính", "Để cho phép mỗi người dùng có thể hoạt động độc lập"], "correct": 3}, {"q": "Trong chế độ tạo bảng (Table) của Ms Word, muốn trộn nhiều ô lại thành một ô, ta chọn chức năng:", "a": ["Merge & Center", "Split Cells", "Wrap Cells", "Merge Cells"], "correct": 3}, {"q": "Dữ liệu lưu trong đâu sẽ không bị mất khi cúp điện", "a": ["Dữ liệu sẽ không bị mất khi lưu trong RAM và ROM", "Lưu trong ROM", "Lưu trong thanh ghi", "Lưu trong RAM"], "correct": 1}, {"q": "Định nghĩa nào phù hợp với World Wide Web?", "a": ["Là một hệ thống các tài liệu đa phương tiện kết nối với nhau sử dụng quy tắc duyệt Internet", "Là một mạng riêng sử dụng giao thức Internet để chia sẻ an toàn bất cứ phần nào của thông tin của một tổ chức", "Là một ứng dụng được sử dụng để đọc và hiển thị các trang thông tin trực tuyến", "Là một tập hợp các trang web liên quan, hình ảnh, hoặc video, được đánh địa chỉ với một tên miền thông thường"], "correct": 0}, {"q": "Một pop-up quảng cáo là gì?", "a": ["Một chương trình có thể được tải về từ Internet", "Một chương trình mà người dùng vô tình cài đặt khi họ chọn cài đặt chương trình khác", "Một chương trình cho phép đóng một cửa sổ trước khi nó xuất hiện trong trình duyệt Web của người dùng", "Một loại cửa sổ xuất hiện trên trình duyệt web của người dùng"], "correct": 3}, {"q": "Để trình diễn Slide trong PowerPoint, ta bấm:", "a": ["Phím F5.", "Phím F10.", "Phím F3.", "Phím F1."], "correct": 0}, {"q": "Trong MS Excel, để ghép 2 xâu ký tự \"TRAN VAN\" và \"AN\" thành xâu ký tự mới là \"TRAN VAN AN\", ta sử dụng công thức:", "a": ["=\"TRAN VAN\" + \"AN\"", "=\"TRAN VAN\" AND \"AN\"", "Không ghép được", "=\"TRAN VAN\" & \"AN\""], "correct": 3}, {"q": "Các ký tự sau đây ký tự nào không được sử dụng để đặt tên cho tập tin, thư mục:", "a": ["*, /, \\, <, >", "~, \", ?, @, #, $", "1, %, @", "*, ~, /, ?"], "correct": 0}, {"q": "Thiết bị có pin tiếp tục cung cấp điện liên tục ngay cả khi mất điện được gọi là?", "a": ["Tăng ước chế", "UPS", "Cắm dải", "Ngắt mạch"], "correct": 1}, {"q": "Công thức ROUND(4611.123,-3) cho kết quả là:", "a": ["4000", "5000", "4611", "4700"], "correct": 1}, {"q": "Khi soạn thảo văn bản, để khai báo thời gian tự lưu văn bản, ta thực hiện:", "a": ["Tools – Options – Save đánh dấu chọn mục Save AutoRecover info every", "View - Options – Save đánh dấu chọn mục Save AutoRecover info every", "Home - Options – Save đánh dấu chọn mục Save AutoRecover info every", "Vào MS Office Button – Word Options – Save đánh dấu chọn mục Save AutoRecover info every"], "correct": 3}, {"q": "Công thức MOD(7*3/2) cho kết quả:", "a": ["Công thức sai", "10.5", "10", "1.5"], "correct": 0}, {"q": "Công thức ROUND(MOD(5*3,4)/2,0) cho kết quả là:", "a": ["1", "2", "4", "3"], "correct": 1}, {"q": "Trong khi thiết kế giáo án điện tử, thực hiện thao tác chọn Insert; New Slide là để :", "a": ["Chèn thêm một slide mới vào ngay trước slide hiện hành.", "Chèn thêm một slide mới vào ngay trước slide đầu tiên.", "Chèn thêm một slide mới vào ngay sau slide cuối cùng.", "Chèn thêm một slide mới vào ngay sau slide hiện hành."], "correct": 3}, {"q": "Tùy chọn phục hồi các thiết lập trước đó của Control Panel ?", "a": ["Chấp nhận (Apply)", "Hủy bỏ (Cancel)", "Sử dụng Mặc định (Use Default)", "Đồng ý (OK)"], "correct": 2}, {"q": "Microsoft Word được xếp vào nhóm phần mềm:", "a": ["Phần mềm hệ thống", "Phần mềm mã nguồn mở", "Phần mềm tiện ích", "Phần mềm ứng dụng"], "correct": 3}, {"q": "CPU là từ viết tắt của các từ nào sau đây:", "a": ["Control Processing Unit.", "Central Processing Unit.", "Case Processing Unit.", "Common Processing Unit."], "correct": 1}, {"q": "Bạn sẽ làm gì trước khi tặng máy tính không sử dụng trong một trường học hoặc 1 tổ chức từ thiện", "a": ["Xóa hết các thông tin cá nhân khỏi ổ cứng", "Cài đặt tất cả các bản cần thiết của hệ điều hành", "Đảm bảo máy tính làm việc được với máy in do trường hoặc nơi nhận máy", "Tải xuống phiên bản mới nhất"], "correct": 0}, {"q": "Để chuẩn bị in một bảng tính Excel ra giấy ?", "a": ["Excel bắt buộc phải đánh số trang ở vị trí bên phải đầu mỗi trang", "Chỉ đánh số trang in nếu bảng tính gồm nhiều trang", "Có thể khai báo đánh số trang in hoặc không", "Vị trí của số trang luôn luôn ở góc dưới bên phải"], "correct": 2}, {"q": "Sửa chữa một vấn đề phần mềm được gọi là?", "a": ["Gỡ lỗi", "Trung", "Chứa chấp", "Giải quyết xung đột"], "correct": 0}, {"q": "Thiết bị nhập chuẩn của máy tính là:", "a": ["Màn hình", "Con chuột.", "Bàn phím", "Máy in"], "correct": 2}, {"q": "Hãy chọn biểu tượng được dùng để tách tên người dùng với tên miền trong một địa chỉ e-mail?", "a": ["*", "-", "~", "@"], "correct": 3}, {"q": "Trong MS Word, để di chuyển con trỏ đến ô kế tiếp trong một biểu bảng (table) ta có thể dùng phím/ tổ hợp phím nào sau đây:", "a": ["Alt + Tab", "Ctrl + Tab", "Shift + Tab", "Tab"], "correct": 3}, {"q": "Công thức INT(9*5/2) cho kết quả là:", "a": ["22", "Công thức sai", "23", "22.5"], "correct": 0}, {"q": "Trong MS Excel, công thức sau trả về giá trị nào: = IF(5 >= 5, \"Không được tuyển dụng\")", "a": ["Công thức sai vì trong Excel không có phép toán =>", "Không được tuyển dụng", "Công thức sai vì thiếu đối số trong hàm IF", "TRUE"], "correct": 1}, {"q": "Trong PowerPoint muốn sắp xếp các slide ta dùng lệnh nào sau đây:", "a": ["Slide Sorter.", "Không thể thực hiện được", "New Slide.", "Slide Master"], "correct": 0}, {"q": "Trong Excel, hàm MONTH(\"09-Jan-2008\") cho kết quả:", "a": ["2008", "10", "1", "09"], "correct": 2}, {"q": "Quá trình nào biến email trở nên khó đọc đối với mọi người ngoại trừ người được gửi email đó?", "a": ["mã hóa bảo mật", "ngụy trang", "sửa lỗi", "chuyển đổi định dạng"], "correct": 0}, {"q": "Đường tắt (Shortcut) là gì?", "a": ["Là chương trình được cài đặt vào máy tính giúp người dùng khởi động máy tính nhanh chóng.", "Là chương trình được cài đặt vào máy tính với mục đích hỗ trợ người sử dụng soạn thảo các văn bản tiếng việt.", "Là biểu tượng để mở cửa sổ My Computer.", "Là biểu tượng giúp người dùng truy cập nhanh vào đối tượng thường sử dụng."], "correct": 3}, {"q": "Phần mềm nào dùng để mở (hay đọc) file có phần phân loại (phần mở rộng) là .pdf ?", "a": ["Java", "Adobe Acrobat", "Microsoft Word", "QuickTime"], "correct": 1}, {"q": "Trong MS Word, khi một Symbol (ký tự đặc biệt) được chèn vào văn bản thì:", "a": ["Có thể sao chép", "Có thể xoá bằng phím Delete", "Có thể xoá bằng phím Delete, có thể thay đổi kích thước, có thể sao chép", "Có thể thay đổi kích thước"], "correct": 2}, {"q": "Trong MS Word, muốn tạo một văn bản mới, ta thực hiện:", "a": ["New; File", "File; New", "File; Open", "Insert; File"], "correct": 1}, {"q": "Trong MS Word, chức năng Formula trong Table là dùng để:", "a": ["Sắp xếp Table theo trật tự nào đó.", "Chèn ký hiệu toán học vào trong ô của Table.", "Chèn một kí hiệu đặc biệt vào ô của Table.", "Thực hiện các phép toán đơn giản trong ô của Table"], "correct": 3}, {"q": "Trong MS Excel, công thức sau sẽ trả về kết quả nào: = ROUND(7475.47, -2)", "a": ["7480", "7475", "7500", "7475,5"], "correct": 2}, {"q": "Định nghĩa của một giấy phép bản quyền là gì ?", "a": ["Việc ủy quyền hợp pháp để sử dụng một sản phẩm phần mềm", "Một sự bảo đảm pháp lý mà một máy tính sẽ làm việc như mô tả trong các tài liệu sản phẩm.", "Khả năng đăng nhập vào hệ thống máy tính đa người dùng", "Các thủ tục được sử dụng để truy cập vào một hệ điều hành hoặc ứng dụng"], "correct": 0}, {"q": "Trong Excel, muốn chèn thêm một cột sau cột E, đặt con trỏ tại cột :", "a": ["Cột F", "Cột E", "Cột D", "Cột C"], "correct": 0}, {"q": "Phát biểu nào về Hệ điều hành là đúng ?", "a": ["Một hệ điều hành là tập hợp các chương trình được thiết kế để tạo ra tờ rơi, bản tin, hoặc các trang web", "Một hệ điều hành là một chương trình thực hiện chức năng cụ thể như kế toán, xử lý văn bản, hoặc soạn thảo", "Một hệ điều hành là ứng dụng phổ biến nhất cho phép bạn tạo, lưu và chỉnh sửa các tài liệu", "Một hệ điều hành là tập hợp các chương trình được thiết kế để kiểm soát sự tương tác của máy tính và giao tiếp với người sử dụng"], "correct": 3}, {"q": "Trong Excel, hàm SUM(-12, -5, 7, 100) cho kết quả:", "a": ["9", "90", "100", "-90"], "correct": 1}, {"q": "Trong PowerPoint khi áp dụng một hiệu ứng hình ảnh trên một đối tượng trong slide, thì hiệu ứng đó được gọi là:", "a": ["Custom Animation", "Custom View", "Custom Effect", "Custom Transition"], "correct": 0}, {"q": "Thư rác đề cập đến điều gì?", "a": ["Virus trong một bản tin.", "Những bản tin không mong muốn để quảng bá sản phẩm, dịch vụ hoặc các chủ đề về chính trị/tôn giáo.", "Hình ảnh trong bản tin từ những người bạn.", "Bản tin từ các công ty mà bạn đã đăng ký để nhận thư."], "correct": 1}, {"q": "Trong MS Word, nhóm lệnh File; Close dùng để:", "a": ["Đóng tất cả các tập tin đang mở", "Đóng tập tin đang mở ở cửa sổ hiện hành", "Lệnh trên không có", "Đóng tất cả các tập tin và thoát khỏi Word"], "correct": 1}, {"q": "Trong Excel, khi viết sai tên hàm trong tính toán, chương trình thông báo lỗi?", "a": ["#VALUE!", "#NAME!", "#N/A!", "#DIV/0!"], "correct": 1}, {"q": "Trong Windows, có thể sử dụng chương trình nào như một máy tính bỏ túi ?", "a": ["Notepad", "Excel", "Calculator", "WinWord"], "correct": 2}, {"q": "Tập tin có phần mở rộng Rar (Zip) là:", "a": ["Tập tin bảo mật", "Tập tin di động", "Tập tin thực thi", "Tập tin nén"], "correct": 3}, {"q": "Trong soạn thảo Winword, công dụng của tổ hợp Ctrl - F là :", "a": ["Định dạng trang", "Lưu tập tin văn bản vào đĩa", "Tạo tập tin văn bản mới", "Chức năng tìm kiếm trong soạn thảo"], "correct": 3}, {"q": "Phương thức phân phối phần mềm nào là miễn phí và có sẵn cho bản thử nghiệm nhưng cần phải trả phí cho ai đó khi mà sử dụng nó lâu dài?", "a": ["Nâng cấp", "Miễn phí", "Nguồn mở", "Chia sẻ (Miễn phí dùng thử, trả tiền khi dùng lâu dài)"], "correct": 3}, {"q": "Trong bảng tính Excel, tại ô A2 có sẵn dãy kí tự \"1Angiang2\". Nếu sử dụng nút điền để điền dữ liệu đến các cột B2, C2, D2, E2; thì kết quả nhận được tại ô E2 là:", "a": ["1Angiang6", "1Angiang2", "5Angiang6", "5Angiang2"], "correct": 0}, {"q": "Trong MS PowerPoint, chức năng Custom Animation là để:", "a": ["Đưa hình ảnh hoặc âm thanh vào bài trình diễn.", "Định dạng cách bố trí các khối văn bản, hình ảnh, đồ thị ... cho một slide.", "Tạo hiệu ứng chuyển trang cho các slide trong bài trình diễn.", "Tạo hiệu ứng động cho đối tượng trong slide."], "correct": 3}, {"q": "Tùy chọn cho phép bạn thay đổi thiết lập người dùng ?", "a": ["Phần cứng và Âm thanh", "Hiển thị và Cá nhân", "Chương trình", "Tài khoản người sử dụng"], "correct": 3}, {"q": "Trong MS Word, muốn in văn bản hiện hành ra máy in ta thực hiện:", "a": ["Chọn nhóm lệnh Edit; Print", "Chọn nhóm lệnh Insert; Print", "Chọn nhóm lệnh Home; Print", "Chọn nhóm lệnh File; Print"], "correct": 3}, {"q": "Nội dung trong MS Word có tối đa bao nhiêu ký tự:", "a": ["Tùy ý", "Tối đa có 65536 ký tự", "Tối đa có 256 dòng", "Tối đa có 10000 từ"], "correct": 0}, {"q": "Hàm nào sau đây cho phép đếm các giá trị thỏa mãn một điều kiện cho trước:", "a": ["COUNT", "COUNTIF", "SUMIF", "SUM"], "correct": 1}, {"q": "Trong Excel, giả sử ô A1, A2, A3, có chứa lần lượt các số: 234, abc, 236, tại ô A4 ta điền công thức = COUNTA(A1:A3) thì kết quả là:", "a": ["4", "5", "3", "2"], "correct": 2}, {"q": "Thông tin nào sẽ ảnh hưởng ít nhất đến sự riêng tư cá nhân của bạn nếu bạn đăng tải thông tin đó trên 1 diễn đàn trực tuyến", "a": ["Địa chỉ e-mail", "Tên của bạn", "Đường dẫn đến các trang web bạn thích", "Thành phố nơi bạn sinh ra"], "correct": 2}, {"q": "Trong MS Word muốn chèn số trang tự động vào văn bản ta cần thực hiện lệnh nào sau đây?", "a": ["Tab Insert/Group Header and Footer/Page Numbers.", "Tab Insert/Auto Text.", "Tab Insert/Group Index and Tables/Page Auto.", "Tab Insert/Group Page/Break."], "correct": 0}, {"q": "Mỗi trang trình diễn trong PowerPoint được gọi là:", "a": ["Một File.", "Tất cả các câu trên đều sai.", "Một Document.", "Một Slide."], "correct": 3}, {"q": "Loại phần mềm phải được cài đặt trên một máy tính để quản lý tập tin và thực hiện các hoạt động máy tính cơ bản khác?", "a": ["mạng", "hệ điều hành", "tiện ích", "ứng dụng"], "correct": 1}, {"q": "Sự khác biệt giữa website và một cổng thông tin điện tử (web portal)?", "a": ["Một cổng thông tin chỉ tồn tại cho các tổ chức cung cấp khả năng tìm kiếm thông tin trên mạng bằng việc sử dụng chương trình cơ sở dữ liệu", "Không có sự khác biệt giữa hai loại này", "Chỉ có tổ chức thương mại mới sở hữu một website", "Một cổng thông tin thường cung cấp rất nhiều dịch vụ như thư điện tử miễn phí và công cụ tìm kiếm"], "correct": 3}, {"q": "Thông báo tình trạng khi truy cập bị từ chối tới một máy tính ?", "a": ["Hệ điều hành có mật khẩu bảo vệ", "Tập tin quan trọng bị hỏng", "Hệ điều hành không ổn định", "Hệ điều hành yêu cầu khởi động lại"], "correct": 0}, {"q": "Loại tập tin thường được ẩn?", "a": ["Tập tin Nén", "Tập tin Tải về", "Tập tin Hệ thống", "Tập tin Tài liệu"], "correct": 2}, {"q": "Trong MS Word, sử dụng tổ hợp phím nào sau đây để bật / tắt chế độ viết chỉ số trên (số mũ)", "a": ["Shift + =", "Ctrl + Shift + =", "Alt + =", "Ctrl + ="], "correct": 1}, {"q": "Trong MS Word, để chèn mục Auto Correct vào văn bản, sau khi nhập tên tắt, ta nhấn:", "a": ["Phím F2", "Phím F3", "Phím cách (Spacebar)", "Phím F4"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau đây: =OR(5>=0,3>=0,8>=6)", "a": ["FALSE", "5", "Công thức sai", "TRUE"], "correct": 3}, {"q": "Lựa chọn góp phần giảm thiểu rủi ro khi mua hàng trực tuyến?", "a": ["Gửi thông tin thẻ tín dụng chỉ bằng e-mail", "Hãy chắc chắn rằng trang web này là an toàn và địa chỉ URL hiển thị https", "Mua hàng chỉ trong giờ làm việc", "Đảm bảo cung cấp thông tin thẻ tín dụng của bạn qua điện thoại"], "correct": 1}, {"q": "Trong MS Word, để giảm cỡ chữ (tạo chữ nhỏ) như ý, sau khi quét chọn khối văn bản, ta thực hiện:", "a": ["Nhấn ALT + ]", "Nhấn CTRL + [", "Nhấn CTRL + ]", "Nhấn ALT + ["], "correct": 1}, {"q": "Phần mềm được phép cài đặt, sử dụng trong một khoảng thời gian, nhưng sau đó phải mua, thì được gọi là:", "a": ["Assessware.", "Freeware.", "Shareware.", "Trialware."], "correct": 2}, {"q": "Trong MS Word, muốn hủy bỏ một thao tác vừa thực hiện, ta dùng lệnh:", "a": ["Ctrl + U", "Chọn nhóm lệnh File; Undo", "Alt + Z", "Ctrl + Z"], "correct": 3}, {"q": "Các công cụ pháp lý để điều chỉnh việc sử dụng hay phân phối lại phần mềm là gì?", "a": ["Luật phần mềm", "Lưu ý pháp lý phần mềm", "Hợp đồng phần mềm", "Bản quyền, Giấy phép phần mềm"], "correct": 3}, {"q": "Trong bảng tính MS Excel, điều kiện trong hàm IF được phát biểu dưới dạng một phép so sánh. Khi cần so sánh đồng thời nhiều điều kiện thì sử dụng công thức nào?", "a": ["NOT", "AND", "&", "OR"], "correct": 1}, {"q": "Dữ liệu lưu trữ ở đâu sẽ bị mất khi tắt máy hay cúp điện ?", "a": ["Thanh ghi", "ROM", "RAM", "ROM và RAM"], "correct": 2}, {"q": "Điều nào sau đây là thực sự của bộ nhớ chỉ đọc (RAM)?", "a": ["Nội dung của nó bị mất khi nguồn được tắt", "Nó là không dễ bay hơi", "Nó tạm thời lưu trữ các chương trình và các tập tin trong khi bạn đang làm việc trên chúng", "Nó được sử dụng như lưu trữ di động"], "correct": 0}, {"q": "Chọn câu trả lời đúng nhất: Đĩa cứng là:", "a": ["Thiết bị lưu trữ nhanh.", "Thiết bị lưu trữ trong.", "Thiết bị lưu trữ ngoài.", "Thiết bị nhập/xuất dữ liệu."], "correct": 2}, {"q": "Trong MS Excel, hàm nào sau đây trả ra kết quả FALSE.", "a": ["NOT(OR(12 = 5,8 + 4/2 <9, 32 >31 +1))", "NOT(AND ( 12 >= 5, 8 + 4/2 < 9, 32 =31+ 1))", "NOT(AND(12 = 5,8 + 4/2 . 9, 32 = 31 + 1))", "NOT(OR (12 = 5, 8 + 4/2 <9, 32= 31 +1))"], "correct": 3}, {"q": "Trong bảng tính MS Excel, để ẩn cột, ta thực hiện:", "a": ["Thẻ Home - Cells - Format - Hide&Unhide - Hide Columns", "Thẻ View - Cells – Format - Hide&Unhide – Hide Columns", "Thẻ Fomulas - Cells – Format - Hide&Unhide – Hide Columns", "Thẻ Data - Cells – Format – Hide&Unhide – Hide Columns"], "correct": 0}, {"q": "Thiết bị nào hoạt động như một thiết bị đầu ra?", "a": ["Bàn phím", "Máy quay kỹ thuật số", "Chuột", "Màn hình"], "correct": 3}, {"q": "Hãy chọn ra tên thiết bị mạng?", "a": ["Webcam", "Hub", "UPS", "USB"], "correct": 1}, {"q": "Loại tập tin nào thường chiếm không gian đĩa cứng ít nhất ?", "a": ["Hình ảnh", "Văn bản", "Âm nhạc", "Video"], "correct": 1}, {"q": "Trong quá trình duyệt Web, bạn cần đánh dấu một trang web để truy cập sau này. Bạn sẽ sử dụng chức năng nào?", "a": ["FTP", "Address Book", "Bookmark", "Home Page"], "correct": 2}, {"q": "Hệ điều hành là gì ?", "a": ["Phần mềm giao tiếp", "Phần mềm ứng dụng", "Phần mềm tiện ích", "Phần mềm hệ thống"], "correct": 3}, {"q": "Trong bảng tính Excel, tại ô A2 gõ vào công thức =IF(3>5,100,IF(5<6,200,300)) thì kết quả nhận được tại ô A2 là:", "a": ["FALSE", "300", "200", "100"], "correct": 2}, {"q": "Ứng dụng nào được sử dụng để giao tiếp, truy cập thông tin, hoạt động kinh doanh, và cho các mục đích giải trí?", "a": ["World Wide Web", "Internet", "Web browser", "Internet Service Provider (cung cấp dịch vụ Internet)"], "correct": 2}, {"q": "Các loại sau đây của phần mềm sẽ là thích hợp cho kế toán?", "a": ["Bảng tính", "Powerpoint", "Cơ sở dữ liệu( access)", "Xử lý văn bản"], "correct": 0}, {"q": "Trong PowerPoint, chức năng Set Up Show để chọn các Slide cho buổi trình diễn ta được đặt trong thẻ nào?", "a": ["Show Option", "Show type", "Slide Show", "Advance Slides"], "correct": 2}, {"q": "Trong bảng tính Excel, hàm nào sau đây cho phép tính tổng các giá trị kiểu số thỏa mãn một điều kiện cho trước?", "a": ["COUNT", "COUNTIF", "SUMIF", "SUM"], "correct": 2}, {"q": "Trong MS PowerPoint, muốn định dạng cùng một lúc Font chữ, màu chữ, kích thước chữ cho tất cả các Slide cũ và mới ta chọn:", "a": ["Font.", "Header and Footer.", "Replace font.", "Slide master."], "correct": 3}, {"q": "Phần mềm soạn thảo văn bản Microsoft Word cho phép người dùng:", "a": ["Soạn thảo văn bản tiếng Anh", "Soạn thảo văn bản tiếng Việt", "Soạn thảo văn bản tiếng Pháp", "Tất cả các loại văn bản"], "correct": 3}, {"q": "Giả sử ngày hệ thống của máy tính là: 8/18/2008; Khi đó tại ô A2 gõ vào công thức =Today()-1 thì nhận được kết quả là:", "a": ["8/17/2008", "#VALUE!", "#NAME!", "0"], "correct": 0}, {"q": "Điều gì sẽ được coi là một lợi thế của việc sử dụng một máy tính xách tay để ghi chép trên lớp nếu bạn là sinh viên?", "a": ["Chi phí", "Kích thước", "Tốc độ", "Tính di động"], "correct": 3}, {"q": "Để tìm giá trị lớn nhất trong các số number1,number2,..... ta dùng hàm:", "a": ["=MIN(number1,number2,...)", "=AVERAGE(number1,number2,...)", "=ROUND(number1,number2,...)", "=MAX(number1,number2,...)"], "correct": 3}, {"q": "Khi đang trình chiếu (Slide Show) một bài trình diễn, muốn chuyển sang màn hình của một chương trình ứng dụng khác (đã mở trước) để minh họa mà không kết thúc việc trình chiếu, ta phải:", "a": ["Nhấn tổ hợp phím Shift + Tab .", "Nhấn tổ hợp phím Ctrl + Tab.", "Nhấn tổ hợp phím Esc + Tab.", "Nhấn tổ hợp phím Alt + Tab."], "correct": 3}, {"q": "Gói dịch vụ (service pack) là gì?", "a": ["Một tập hợp các bản cập nhật phần mềm.", "Một hệ điều hành nhúng.", "Một chế độ tắt máy được thiết kế để tiết kiệm pin", "Một hình thức của phần mềm gián điệp."], "correct": 0}, {"q": "Điều nào sau đây không phải là một hệ điều hành?", "a": ["window", "GUI", "Hệ điều hành DOS", "UNIX"], "correct": 1}, {"q": "Thiết bị nào sau đây hoạt động như một thiết bị đầu vào ?", "a": ["Máy Projector", "Máy Scan", "Máy In", "Màn hình"], "correct": 1}, {"q": "Hãy chỉ ra định nghĩa đúng nhất về mạng Intranet?", "a": ["Một mạng lưới riêng của máy tính thường nằm trong cùng 1 văn phòng hay tòa nhà", "Một mạng tuân thủ quy tắc Internet nhưng được sử dụng chủ yếu trong một tổ chức", "“Một siêu mạng” của các mạng máy tính liên kết các máy tính trên toàn TG", "Một mạng lưới riêng của máy tính bố trí trên 1 khu vực địa lý rộng lớn"], "correct": 1}, {"q": "Khi đang trình chiếu một file PowerPoint (chế độ Slide Show), thao tác nào để mở slide kế tiếp?", "a": ["Bấm phím spacebar", "Bấm phím mũi tên sang phải (right arrow key)", "Tất cả đều đúng", "Bấm phím Enter"], "correct": 2}, {"q": "Chọn phát biểu sai:", "a": ["Sau khi đã tạo hiệu ứng động cho một đối tượng nào đó ta không thể thay đổi kiểu hiệu ứng cho đối tượng đó.", "Có thể thực hiện hiệu ứng chuyển trang cho 1 slide bất kỳ trong bài trình diễn.", "Có thể thực hiện hiệu ứng chuyển trang cho tất cả các slide trong bài trình diễn.", "Khi tạo hiệu ứng động cho một khối văn bản ta có thể cho xuất hiện lần lượt từng từ trong khối văn bản khi trình chiếu."], "correct": 0}, {"q": "Điều nào sau đây là tiêu chí quan trọng nhất để lựa chọn một máy tính cá nhân?", "a": ["Phần mềm có sẵn", "Tính di động", "Nền tảng", "Khả năng chạy các phần mềm mới trong năm năm"], "correct": 1}, {"q": "Trong Windows, khi xóa file hoặc folder thì mặc định các dữ liệu sau khi xóa được lưu trong Recycle Bin, muốn xóa hẳn file hoặc folder ta bấm tổ hợp phím ?", "a": ["Shift + Del", "Ctrl + Del", "Alt + Del", "Không thực hiện được"], "correct": 0}, {"q": "Trong MS Word, để chèn thêm một hàng phía trên hàng hiện tại của bảng biểu (Table), ta chọn lệnh:", "a": ["Rows Above", "Insert Above", "Add Rows", "Insert Below"], "correct": 1}, {"q": "Trong Excel để cố định dòng hoặc cột ta thực hiện?", "a": ["Vào tab View -> click chọn biểu tượng Freeze Panes trong nhóm Window", "Vào tab View -> click chọn biểu tượng Hide trong nhóm Window", "Vào tab View -> click chọn biểu tượng Arrange All trong nhóm Window", "Vào tab View -> click chọn biểu tượng Split trong nhóm Window"], "correct": 0}, {"q": "Anh (chị) sử dụng chương trình nào của Windows để quản lý các tệp và thư mục?", "a": ["Microsoft Office", "Accessories", "Control Panel", "Windows Explorer"], "correct": 3}, {"q": "Khi soạn thảo email, tại ô Subject ta điền thông tin gì?", "a": ["Tiêu đề thư", "Địa chỉ của người nhận khác.", "Người gửi", "Người nhận"], "correct": 0}, {"q": "Trong MS Word, tổ hợp phím Ctrl + [ dùng để:", "a": ["Tăng cỡ chữ (mỗi lần tăng lên 2 cỡ chữ)", "Giảm cỡ chữ (mỗi lần giảm đi 1 cỡ chữ)", "Giảm cỡ chữ (mỗi lần giảm đi 2 cỡ chữ)", "Tăng cỡ chữ (mỗi lần tăng lên 1 cỡ chữ)"], "correct": 1}, {"q": "Để tổ chức và quản lý dữ liệu trong máy tính (tập tin, thư mục,...), ta sử dụng chương trình:", "a": ["Microsoft Excel", "Mircosoft Word", "Mircosoft Photos", "Windows Explorer"], "correct": 3}, {"q": "Trong MS Word, muốn dán nội dung của một đối tượng trong Clipboard (bộ nhớ đệm) vào văn bản, ta thực hiện:", "a": ["Ctrl + X", "Ctrl + V", "Ctrl + C", "Ctrl + P"], "correct": 1}, {"q": "Anh (chị) hiểu B-Virus là gì ?", "a": ["Là loại virus tin học chủ yếu lây lan vào các tệp của WinWord và Excel", "Là loại viurs tin học chủ yếu lây lan vào các mẫu tin khởi động (Boot record )", "Là một loại virus tin học chủ yếu lây lan vào ổ đĩa B:", "Là một loại virus tin học chủ yếu lây lan vào các bộ trữ điện"], "correct": 1}, {"q": "MS PowerPoint có thể làm những gì ?", "a": ["In các overhead màu hoặc trắng đen.", "Tạo các handout cho khách dự hội thảo.", "Tạo các bài trình diễn trên màn hình.", "Tất cả các phương án trên."], "correct": 3}, {"q": "Trong MS Word, chức năng nào sau đây cho phép tự động sửa từ sai thành từ đúng sau khi đã nhập văn bản sai:", "a": ["Find and Replace", "Không có chức năng này", "AutoText", "AutoCorrect"], "correct": 3}, {"q": "Trong MS Excel, xuống hàng trong 1 ô ta dùng phím", "a": ["Shift + Enter", "Tất cả đều đúng", "Alt + Enter", "Enter"], "correct": 2}, {"q": "Trong bảng tính MS Excel, tại ô A2 gõ vào công thức =MAX(3,14,-25,5) cho kết quả:", "a": ["5", "3", "14", "-25"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau đây: OR(14>=0, 32>=43, 48>=6)", "a": ["0", "FALSE", "5", "TRUE"], "correct": 3}, {"q": "Đơn vị thông tin cơ sở của máy tính là:", "a": ["KiloByte", "Bit", "KiloBit", "Byte"], "correct": 1}, {"q": "Để thay đổi cấu hình hệ thống máy tính cho phù hợp với công việc hay sở thích, ta dùng chức năng trong nhóm:", "a": ["System", "Computer Management", "Task Manager", "Control panel"], "correct": 3}, {"q": "Một người sử dụng phiên bản mới của phần mềm trong quá trình phát triển để tìm lỗi là?", "a": ["Thử nghiệm bản beta", "Chuột bạch", "Tiện ích miễn phí", "Newbe"], "correct": 0}, {"q": "Trong MS Word, muốn tìm kiếm và thay thế một chuỗi văn bản, ta chọn lệnh:", "a": ["Nhấn tổ hợp phím Ctrl + G", "Replace", "Find", "Nhấn tổ hợp phím Ctrl + F"], "correct": 1}, {"q": "Loại máy tính nào được sử dụng làm máy chủ của một trang Web?", "a": ["Máy khách", "Modem", "PDA", "Máy chủ"], "correct": 3}, {"q": "Microsoft PowerPoint trong bộ Microsoft Office là:", "a": ["Là công cụ tạo Video Clip", "Là công cụ để xử lý văn bản", "Là công cụ dùng để xử lý môi trường tích hợp hình ảnh, âm thanh, ... và trình diễn.", "Là công cụ xử lý cơ sở dữ liệu và biểu diễn"], "correct": 2}, {"q": "Trong MS Word, để đánh số thứ tự trang vào từng trang văn bản, ta thực hiện:", "a": ["Nhóm lệnh Review; Page Number", "Nhóm lệnh Page Layout; Page Number", "Nhóm lệnh Insert; Page Number", "Nhóm lệnh Format; Page Setup"], "correct": 2}, {"q": "Dịch vụ nào cho phép người dùng truy cập các Web site bằng cách sử dụng tên miền thay vì địa chỉ IP?", "a": ["DSL", "DNS", "DHCP", "APIPA"], "correct": 1}, {"q": "Hoạt động làm việc nào tăng nguy cơ chấn thương tay và bàn tay", "a": ["Theo dõi các điểm sáng nhấp nháy hoặc chuyển động nhanh trên màn hình", "Sử dụng liên tục các chất kích thích hóa học", "Làm việc ở tư thế không điểm tựa, bất tiện hoặc ví trí không cố định", "Thường xuyên duỗi hoặc uốn tay chân sau khi làm việc nặng"], "correct": 2}, {"q": "Hàm OR là hàm thuộc lớp", "a": ["Hàm tìm kiếm", "Hàm về chuỗi", "Hàm về số", "Hàm luận lý"], "correct": 3}, {"q": "Trong MS Word, để chèn mục Autotext vào văn bản, sau khi nhập tên viết tắt, ta nhấn phím:", "a": ["Phím F3", "Phím F2", "Phím F4", "Spacebar"], "correct": 0}, {"q": "Trong MS Word, muốn mở một văn bản đã có sẵn trên đĩa, ta chọn:", "a": ["File; Open", "Design; Open", "Insert; File", "File; Import"], "correct": 0}, {"q": "Dữ liệu lưu trữ ở đâu sẽ không bị mất khi tắt máy hay cúp điện ?", "a": ["ROM và RAM", "Thanh ghi", "ROM", "RAM"], "correct": 2}, {"q": "Các số “168.191.11” là 1 ví dụ của..........", "a": ["bộ nhớ đệm", "địa chỉ ip", "chứng đối số", "cooki"], "correct": 1}, {"q": "Trong MS Word, định dạng indent nào sau đây có dạng tất cả các dòng trong đoạn thụt vào so với lề phải của trang:", "a": ["Hanging indent", "First line indent", "Right indent", "Left indent"], "correct": 2}, {"q": "Trong PowerPoint để sử dụng những Slide đã định sẵn ta thực hiện:", "a": ["Photo album.", "From AutoContent wizard.", "From Existing Presentation.", "From Design Template."], "correct": 3}, {"q": "Đơn vị nào được sử dụng để đo tốc độ của bộ vi xử lý máy tính?", "a": ["Megahertz", "Kbit/s", "Megabyte", "Số vòng/ phút"], "correct": 0}, {"q": "Muốn gõ được tiếng Việt trong Windows bắt buộc phải dùng phần mềm:", "a": ["Tùy theo yêu cầu người sử dụng", "Vietware", "Unikey 3.5", "Vietkey 2000"], "correct": 0}, {"q": "Muốn xóa một thư mục/ tập tin trong Windows, ta R_Click lên thư mục/ tập tin cần xóa và chọn:", "a": ["Delete", "Remove", "Cut", "Rename"], "correct": 0}, {"q": "Điều nào sau đây là không một thiết bị đầu vào phổ biến?", "a": ["Tổng hợp giọng nói", "Microphone", "Chuột", "Bàn phím"], "correct": 0}, {"q": "Trong MS Word, muốn tạo tự động các ký hiệu (hoa thị) ở đầu mỗi đoạn, ta chọn chức năng:", "a": ["Bullets", "Numbering", "Numbering and Bullets", "Symbol"], "correct": 0}, {"q": "Để gõ được tiếng việt với Font chữ: VNI-Times, ta sẽ chọn bảng mã thích hợp nào sau đây:", "a": ["TCVN3.", "Vietware_X.", "VNI Windows.", "Unicode."], "correct": 2}, {"q": "Trong MS Word, sử dụng tổ hợp phím nào sau đây để bật / tắt chế độ viết chỉ số dưới:", "a": ["Alt + Shift + =", "Alt + =", "Ctrl + =", "Ctrl + Shift + ="], "correct": 2}, {"q": "Cho biết kết quả của công thức sau đây: =OR(14>=0, 32>=43 ,48>=6)", "a": ["FALSE", "0", "5", "TRUE"], "correct": 3}, {"q": "Trong MS PowerPoint, đang trình chiếu một bài trình diễn, muốn dừng trình chiếu ta nhấn phím:", "a": ["Phím Esc.", "Phím Tab.", "Phím End.", "Phím Home ."], "correct": 0}, {"q": "Trong Windows, biểu tượng của thư mục thường có màu gì ?", "a": ["Đen", "Vàng", "Đỏ", "Nâu"], "correct": 1}, {"q": "Trong MS Word, chế độ nào trong các chế độ sau dùng để soạn thảo văn bản:", "a": ["Web Layout", "Print Layout", "Write Layout", "Outline"], "correct": 1}, {"q": "Trong soạn thảo Word, muốn chuyển đổi giữa chế độ gõ chèn và chế độ gõ đè ta nhấn phím:", "a": ["Break", "Delete", "Insert", "Tab"], "correct": 2}, {"q": "Trong MS PowerPoint, tại một slide ta dùng tổ hợp phím nào sau đây sẽ xoá slide đó?", "a": ["Ctrl + Delete.", "ALT + Delete.", "ALT + Shift + Delete.", "Shift + Delete."], "correct": 3}, {"q": "Trong MS Word, chức năng tổ hợp Ctrl + X dùng để:", "a": ["Xoá 1 khối văn bản đã được đánh dấu", "Xoá 1 khối văn bản đã được đánh dấu và chép vào bộ nhớ đệm (Clipboard)", "Dán 1 khối văn bản trong bộ nhớ đệm (Clipboard) vào vị trí hiện hành của con trỏ", "Chép khối văn bản đã được đánh dấu vào trong bộ nhớ đệm (Clipboard)"], "correct": 1}, {"q": "Khi đang làm việc với Windows, muốn xóa tất cả các dữ liệu trong thùng rác, ta chọn chức năng:", "a": ["Erase Recycle Bin", "Delete all items", "Restore all items", "Empty Recycle Bin"], "correct": 3}, {"q": "Loại tập tin nào thường được ẩn:", "a": ["Tập tin Tải về", "Tập tin Hệ thống", "Tập tin Tài liệu", "Tập tin Nén"], "correct": 1}, {"q": "Trong MS Word, giả sử tài liệu có 3 đoạn văn bản (Paragraph), hỏi trong mỗi đoạn văn bản có thể tạo được nhiều nhất bao nhiêu chữ DROP CAP:", "a": ["2", "1", "3", "Tùy ý"], "correct": 1}, {"q": "Thiết bị nào sau đây được gọi là thiết bị xuất chuẩn:", "a": ["Máy Projector", "Máy Scan", "Máy in", "Màn hình"], "correct": 3}, {"q": "Trong MS Word, thao tác nào dưới đây dùng để sao chép một đoạn văn bản vào bộ nhớ đệm (Clipboard):", "a": ["Đánh dấu khối văn bản nhấn tổ hợp phím CTRL + V", "Đánh dấu khối văn bản rồi gõ COPY", "Đánh dấu khối văn bản nhấn tổ hợp phím CTRL + C", "Đánh dấu khối văn bản nhấn tổ hợp phím CTRL + Z"], "correct": 2}, {"q": "Trong MS PowerPoint, âm thanh đưa vào bài trình diễn:", "a": ["Không thực hiện được cả khi tạo hiệu ứng động và hiệu ứng chuyển trang.", "Thực hiện được chỉ khi tạo hiệu ứng chuyển trang giữa các slide.", "Thực hiện được chỉ khi tạo hiệu ứng động cho đối tượng trong slide.", "Thực hiện được cả khi tạo hiệu ứng động và hiệu ứng chuyển trang."], "correct": 3}, {"q": "Hãy chỉ ra tổ hợp phím không cùng loại trong MS Word:", "a": ["Ctrl + P", "Ctrl + L", "Ctrl + J", "Ctrl + E"], "correct": 0}, {"q": "Trong hệ điều hành Windows, thao tác Drag and Drop (kéo thả chuột) được sử dụng khi ta:", "a": ["Di chuyển đối tượng đến vị trí mới.", "Xem thuộc tính của tệp hiện tại.", "Mở thư mục.", "Thay đổi màu nền cho cửa sổ hiện hành."], "correct": 0}, {"q": "Trong MS Word, tổ hợp phím Ctrl + ] dùng để:", "a": ["Tăng cỡ chữ (mỗi lần tăng lên 1 cỡ chữ)", "Giảm cỡ chữ (mỗi lần giảm đi 2 cỡ chữ)", "Tăng cỡ chữ (mỗi lần tăng lên 2 cỡ chữ)", "Giảm cỡ chữ (mỗi lần giảm đi 1 cỡ chữ)"], "correct": 0}, {"q": "Trong MS Word, để tăng cỡ chữ (tạo chữ to) như ý, sau khi quét chọn khối văn bản, ta thực hiện:", "a": ["Nhấn ALT + [", "Nhấn CTRL + [", "Nhấn ALT + ]", "Nhấn CTRL + ]"], "correct": 3}, {"q": "PowerPoint cho phép người sử dụng thiết kế một slide chủ chứa các định dạng chung của toàn bộ các slide trong bài trình diễn. Để thực hiện điều này, người dùng phải :", "a": ["View; Slide Master.", "View; Master; Slide Master.", "Insert; Master Slide.", "Insert; Slide Master."], "correct": 0}, {"q": "Trong hệ điều hành Windows, muốn đóng (thoát) cửa sổ chương trình ứng dụng đang làm việc ta:", "a": ["Alt + F4", "Ctrl + F3", "Alt + F3", "Shift + F4"], "correct": 0}, {"q": "Điều nào sau đây được sử dụng để lưu trữ các chương trình ban đầu được sử dụng để khởi động máy tính khi lần đầu tiên được bật?", "a": ["RAM", "ROM", "CD", "Đĩa cứng"], "correct": 1}, {"q": "Trong Excel muốn chuyển đổi giữa địa chỉ tương đối và địa chỉ tuyệt đối trong công thức, ta sử dụng phím:", "a": ["F5", "F3", "F2", "F4"], "correct": 3}, {"q": "Điều nào sau đây không phải là một hệ điều hành ?", "a": ["Window", "GUI", "UNIX", "DOS"], "correct": 1}, {"q": "Ngoài việc tạo hiệu ứng cho các đối tượng trên Slide ta có thể tạo hiệu ứng xuất hiện của từng Slide bằng lệnh:", "a": ["Action Button.", "Không thể thực hiện được", "Transitions.", "Animations Slide"], "correct": 2}, {"q": "Phương thức thông tin nào giúp 1 nhóm người có thể gặp mặt đồng thời trong thời gian làm việc", "a": ["viết blog", "thư điện tử", "cung cấp thông tin trực tuyến", "đàm thoại truyền hình"], "correct": 3}, {"q": "Bạn sẽ làm gì trước khi tặng máy tính không sử dụng trong một trường học hoặc 1 tổ chức từ thiện", "a": ["Xóa hết các thông tin cá nhân khỏi ổ cứng", "Đảm bảo máy tính làm việc được với máy in do trường hoặc nơi nhận máy", "Tải xuống phiên bản mới nhất", "Cài đặt tất cả các bản cần thiết của hệ điều hành"], "correct": 0}, {"q": "Theo bạn, điều gì mà tất cả các virus tin học đều cố thực hiện?", "a": ["Phá hủy CMOS.", "Lây nhiễm vào boot record.", "Tự nhân bản.", "Xóa các tệp chương trình trên đĩa cứng."], "correct": 2}, {"q": "Trong MS Word, bôi đen một cụm từ trong văn bản đang soạn thảo rồi lần lượt thực hiện thao tác. Nhấn tổ hợp phím Ctrl + I tiếp đến là Ctrl + U, cụm từ được bôi đen sẽ", "a": ["Được in nghiêng và gạch dưới", "Được in đậm", "Được gạch dưới", "Được in đậm và gạch dưới"], "correct": 0}, {"q": "Khi đang ở chế độ trình chiếu (Slide Show), muốn quay về Slide trước đó ta thực hiện", "a": ["Nhấp chuột chọn Display Settings; Chọn Next Slide", "Nhấp chuột phải tại vị trí bất kỳ trên Slide; chọn Old Slide", "Nhấp chuột chọn Display Settings; Chọn Old Slide", "Nhấp chuột phải tại vị trí bất kỳ trên Slide; chọn Previous"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =MIN(MAX(4, 11, 8, 9, -4, -10), 30, ABS(-6))", "a": ["4", "-6", "6", "-10"], "correct": 2}, {"q": "Trong mạng máy tính, thuật ngữ LAN có ý nghĩa là:", "a": ["Mạng không dây", "Mạng toàn cầu", "Mạng diện rộng", "Mạng cục bộ"], "correct": 3}, {"q": "Thiết bị nào sau đây của máy tính không thuộc nhóm thiết bị xuất dữ liệu:", "a": ["Máy Projector", "Máy in", "Máy quét", "Màn hình"], "correct": 2}, {"q": "Nếu bạn chọn bảng mã là Unicode, kiểu gõ là Vni (hay Telex) từ phần mềm gõ tiếng Việt (Unikey, VietKey) thì font chữ nào được sử dụng:", "a": ["TCVN3 (ABC).", ".Vntime.", "VNI-Times.", "Times New Roman."], "correct": 3}, {"q": "Cho biết kết quả của công thức: =LEFT(\"TOI\")", "a": ["Công thức sai", "T", "TOI", "TO"], "correct": 1}, {"q": "Trong môi trường Windows bạn có thể chạy cùng lúc:", "a": ["Chạy tối đa 4 chương trình", "Một chương trình duy nhất", "Chạy được 2 chương trình", "Nhiều chương trình"], "correct": 3}, {"q": "Từ một tập tin thuyết trình MS PowerPoint có phần mở rộng .pptx tạo tập tin Video có phần mở rộng .mp4 ta thực hiện", "a": ["Không thể tạo được tập tin Video từ tập tin PowerPoint", "Chọn File\\Save As; Hội thoại Save As xuất hiện; chọn kiểu MPEG-4 Video (*.mp4) trong liệt kê thả của Save as Type; nhấp chọn nút lệnh Save", "Chọn File\\Export\\Create a Video sau đó đặt tên tập tin Video; nhấp nút lệnh Save", "Cả hai cách Save As (chọn MPEG-4 Video) và Export -> Create a Video đều đúng"], "correct": 3}, {"q": "Trong MS PowerPoint, trong Slide có biểu bảng (Table), ở chế độ màn hình Normal, muốn tách các ô đã được chọn thành nhiều ô, ta thực hiện", "a": ["Xác định khối cần tách ô, nhấp chuột phải và chọn Split Cells...", "Xác định khối cần tách ô, chọn Layout trong Table Tools; Chọn Split Cells trong nhóm lệnh Merge", "Cả hai cách (nhấp chuột phải chọn Split Cells và vào Table Tools -> Layout -> Split Cells) đều đúng", "Cả hai cách trên đều sai"], "correct": 2}, {"q": "Nút Back trên các trình duyệt Web là dùng để:", "a": ["Đi đến trang web tiếp theo", "Quay trở lại màn hình trước đó", "Quay trở lại cửa sổ trước đó", "Quay trở lại trang web trước đó"], "correct": 3}, {"q": "Phát biểu nào về hệ điều hành máy tính cá nhân dưới đây là đúng:", "a": ["Là phần mềm phải có để máy tính cá nhân có thể hoạt động", "Là phần mềm cài sẵn trong mọi máy tính cá nhân", "Là phần mềm không được thay đổi trong máy tính cá nhân", "Là phần mềm ứng dụng"], "correct": 0}, {"q": "Trong MS PowerPoint, muốn in 2 Slide trên một tờ giấy, thực hiện như sau", "a": ["Chọn Tab View\\Print; trong phần Settings chọn Handouts, nhấp vào 2 Slide", "Chọn Tab Home\\Print; trong phần Settings chọn Handouts, nhấp vào 2 Slide", "Chọn Tab File\\Print; trong phần Settings chọn nhập số 2 ô Slides", "Chọn Tab File\\Print; trong phần Settings chọn Handouts, nhấp vào 2 Slide"], "correct": 3}, {"q": "Các tập tin sau khi được chọn và xoá bằng tổ hợp phím Shift+Delete:", "a": ["Chỉ có tệp văn bản .DOC là có thể hồi phục", "Có thể được hồi phục khi mở Recycle Bin", "Có thể được hồi phục khi mở My Computer", "Không thể hồi phục chúng được nữa"], "correct": 3}, {"q": "Để xem một trang web, người ta gõ địa chỉ của trang web đó vào:", "a": ["Thanh địa chỉ của trình duyệt", "Thanh trạng thái của trình duyệt", "Thanh liên kết của trình duyệt", "Thanh công cụ chuẩn của trình duyệt"], "correct": 0}, {"q": "Thuật ngữ Wi-Fi có nghĩa là", "a": ["Phương thức kết nối Internet không dây", "Virus máy tính", "Phương thức kết nối mạng xã hội", "Phương thức mạng cục bộ"], "correct": 0}, {"q": "Trong MS PowerPoint, muốn chuyển (dịch) một đoạn văn bản từ ngôn ngữ Tiếng Việt sang ngôn ngữ Tiếng Anh, ta thực hiện", "a": ["Xác định khối văn bản cần chuyển sang ngôn ngữ Tiếng Anh; Nhấp chuột phải chọn lệnh Translate", "Không thực hiện được việc chuyển (dịch) một đoạn văn bản từ ngôn ngữ Tiếng Việt sang ngôn ngữ Tiếng Anh trong MS PowerPoint", "Cả hai cách (nhấp chuột phải chọn Translate và vào Tab Review -> Language -> Translate -> Translate Selected Text) đều đúng", "Xác định khối văn bản cần chuyển sang ngôn ngữ Tiếng Anh; Chọn Tab Review; Nhấp chọn Translate trong nhóm lệnh Language; Chọn Translate Selected Text"], "correct": 2}, {"q": "Thuật ngữ MultiMedia là:", "a": ["Truyền thông đa phương tiện", "Truyền thông qua hình ảnh", "Phương tiện truyền thông", "Phương tiện di động"], "correct": 0}, {"q": "Cho dữ liệu ở các ô như sau: A1=\"Chao ban\"; A2=\"A\"; A3; A4 không có dữ liệu; A5=\"B\"; A6=\"C\". Cho biết kết quả của công thức: =COUNTA(A1:A6)", "a": ["6", "4", "2", "1"], "correct": 1}, {"q": "Cho biết đâu là địa chỉ của một trang web trên mạng Internet ?", "a": ["www.Vnexpress.net", "D:\\google\\download", "Tất cả đều đúng", "tamsu@vnexpress.net"], "correct": 0}, {"q": "Trong MS PowerPoint, Ở chế độ màn hình Normal, trong Slide có biểu bảng (Table), muốn điều chỉnh một số cột trong bảng có độ rộng đều nhau, ta thực hiện", "a": ["Xác định các cột muốn điều chỉnh độ rộng đều với nhau; Chọn Layout trong Table Tools; Chọn Distribute Columns trong nhóm Cell Size", "Cả các phương án trên đều sai", "Xác định các cột muốn điều chỉnh độ rộng đều với nhau; Nhấp chuột phải; Chọn Distribute Columns", "Xác định các cột muốn điều chỉnh độ rộng đều với nhau; Chọn Design trong Table Tools; Chọn Distribute Columns trong nhóm Table Style Options"], "correct": 0}, {"q": "Sau khi đã lưu bài thuyết trình, để thoát khỏi ứng dụng MS PowerPoint ta thực hiện", "a": ["Gõ tổ hợp phím Alt+F4", "Nhấp vào nút Close (X) của thanh tiêu đề", "Nhấp 2 lần chuột liên tiếp vào biểu tượng của ứng dụng PowerPoint bên góc trái của thanh tiêu đề", "Tất cả đều đúng"], "correct": 3}, {"q": "Trong cửa sổ Windows, Menu bar là:", "a": ["Thanh trạng thái", "Thanh địa chỉ", "Thanh tiêu đề", "Thanh thực đơn"], "correct": 3}, {"q": "Trong MS Excel, để đặt tên cho một vùng dữ liệu đã chọn, ta sử dụng chức năng:", "a": ["Label", "Define Name", "Create Name", "Range Name"], "correct": 1}, {"q": "Trong MS PowerPoint, để tạo bảng trong Slide trắng (Blank), ta thực hiện", "a": ["Chọn Tab Insert; nhấp chọn Table trong nhóm Tables; Chọn Insert Table...", "Chọn Tab Design; nhấp chọn Table trong nhóm Tables; Chọn Insert Table...", "Nhấp chuột phải tại vị trí bất kỳ trong Slide; Chọn Grid and Guides...", "Chọn Tab Home; nhấp chọn Table trong nhóm Tables; Chọn Insert Table..."], "correct": 0}, {"q": "Muốn sử dụng Email để gởi nhận thư điện tử trước hết người dùng cần phải có:", "a": ["Một địa chỉ Website trên Internet", "Một địa chỉ Email hợp lệ", "Phải sở hữu một Website cá nhân", "Một hộp thư tại bưu điện"], "correct": 1}, {"q": "Trong Excel, hàm YEAR(\"19-08- 2008\") cho kết quả:", "a": ["08", "Tất cả đều sai", "19", "2008"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =MOD(7*3/2)", "a": ["10.5", "10", "1.5", "Thông báo lỗi"], "correct": 3}, {"q": "Ổ đĩa cứng là:", "a": ["Thiết bị lưu trữ ngoài", "Thiết bị lưu trữ trong vì nó ở bên trong vỏ máy", "Thiết bị nhập/xuất dữ liệu", "Là bộ nhớ trong"], "correct": 0}, {"q": "Trong MS PowerPoint, Ở chế độ Slide Show muốn chuyển đến Slide sau đó, ta thực hiện", "a": ["Gõ phím P trên bàn phím", "Gõ phím T trên bàn phím", "Gõ phím N trên bàn phím", "Gõ phím C trên bàn phím"], "correct": 2}, {"q": "Thuật ngữ \"www\" là viết tắt của cụm từ nào sau đây ?", "a": ["World Website Windows", "World Wifi Web", "World Wide Web", "World Web Wide"], "correct": 2}, {"q": "Trong MS PowerPoint, trong Slide có biểu bảng (Table), ở chế độ màn hình Normal, muốn tách bảng thành 2 bảng, ta thực hiện", "a": ["Để con nháy chuột tại dòng muốn tách thành bảng mới, Nhấp chuột phải; Chọn Split Table", "Để con nháy chuột tại dòng muốn tách thành bảng mới, chọn Layout trong Table Tools; Chọn Split Table trong nhóm lệnh Rows and Columns", "Không thực hiện được", "Cả hai cách (nhấp chuột phải chọn Split Table và vào Table Tools -> Layout -> Split Table) đều đúng"], "correct": 2}, {"q": "Chữ viết tắt MB thường gặp trong các tài liệu về máy tính có nghĩa là:", "a": ["Tất cả đều sai", "Là đơn vị đo khả năng lưu trữ", "Là đơn vị đo độ phân giải màn hình", "Là đơn vị đo cường độ âm thanh"], "correct": 1}, {"q": "Trong cửa sổ Windows, Standard bar là:", "a": ["Thanh trạng thái", "Thanh tiêu đề", "Thanh công cụ chuẩn", "Thanh thực đơn"], "correct": 2}, {"q": "Chọn câu phát biểu đúng về mẫu thiết kế sẵn (Themes) trong MS PowerPoint", "a": ["Đối với theo mẫu thiết kế sẵn (Themes), không thể điều chỉnh thêm hoặc bớt các đối tượng khác vào được trong mẫu đang sử dụng", "Trong bài thuyết trình có sử dụng mẫu thiết kế sẵn, người thiết kế sẽ không thể tạo thêm nút hành động (Action Buttons) vào Slide được", "Đối với theo mẫu thiết kế sẵn (Themes), người sử dụng sẽ không tạo mẫu nền khác được", "Đối với theo mẫu thiết kế sẵn (Themes), người sử dụng có thể nhập lời bình luận (Comment) vào trong Slide của bài thuyết trình"], "correct": 3}, {"q": "Trong MS Excel, muốn tính trung bình cộng của hàng hay cột, ta sử dụng hàm nào trong các hàm sau:", "a": ["MEDIUM", "SUMIF", "COUNT/COUNTA", "AVERAGE"], "correct": 3}, {"q": "Trong MS Excel, khi nhập dữ liệu kiểu ngày vào trong một ô, dữ liệu này được xem là hợp lệ nếu mặc nhiên:", "a": ["Được canh trái trong ô", "Được canh phải trong ô", "Được canh giữa ô", "Nằm sát cạnh trên của ô"], "correct": 1}, {"q": "Trong hệ điều hành Windows, thanh hiển thị tên chương trình và nằm trên cùng của một cửa sổ được gọi là:", "a": ["Thanh trạng thái (Status Bar)", "Thanh tiêu đề (Title Bar)", "Thanh công cụ vẽ (Drawing)", "Thanh công cụ chuẩn (Standard Bar)"], "correct": 1}, {"q": "Trong bảng tính Excel, tại ô A2 gõ vào công thức: =IF(6>8,100,IF(50<6,200,300)) thì kết quả nhận được tại ô A2 là:", "a": ["200", "100", "300", "Thông báo lỗi"], "correct": 2}, {"q": "Trong MS PowerPoint, để đặt mật khẩu (Password) cho phép người sử dụng mở tập tin có phần mở rộng (.pptx) thao tác như sau", "a": ["Chọn Tab File\\Save As; trong hộp thoại Save As nhấp chọn liệt kê thả của Tool và chọn General Options...; nhập mật khẩu vào hộp Password to open", "Chọn Tab File\\Save As; trong hộp thoại Save As nhấp chọn liệt kê thả của Tool và chọn Save Options...; nhập mật khẩu vào hộp Password to open", "Chọn Tab File\\Save As; trong hộp thoại Save As nhấp chọn liệt kê thả của Tool và chọn General Options...; nhập mật khẩu vào hộp Password to modify", "Chọn Tab File\\Save As; trong hộp thoại Save As nhấp chọn liệt kê thả của Tool và chọn Save Options...; nhập mật khẩu vào hộp Password to modify"], "correct": 0}, {"q": "Từ một tập tin thuyết trình MS PowerPoint có phần mở rộng .pptx tạo tập tin dạng hình ảnh có phần mở rộng .jpg ta thực hiện", "a": ["Không thể tạo được tập tin dạng hình ảnh có phần mở rộng .jpg từ tập tin PowerPoint .pptx", "Chọn File\\Save As; Hộp thoại Save As xuất hiện; chọn kiểu JPEG File Interchange Format (*.jpg) trong liệt kê thả của Save as Type; nhấp chọn nút lệnh Save", "Nhấp chuột phải tại tập tin .pptx, chọn Properties; Nhấp vào nút lệnh Change... của lớp General", "Chọn File\\Export\\Create a JPEG File Interchange Format (*.jpg) sau đó đặt tên tập tin hình ảnh; nhấp nút lệnh Save"], "correct": 1}, {"q": "Cho biết kết quả của công thức sau đây: =AVERAGE(SUM(45,60,20),25,30)", "a": ["30", "60", "20", "45"], "correct": 1}, {"q": "Trong MS PowerPoint, để tạo thuộc tính ẩn cho Slide trong bài thuyết trình đang mở", "a": ["Chọn Slide muốn ẩn; Nhấp Tab Home, trong nhóm Editing nhấp chọn Hide Slide", "Chọn Slide muốn ẩn; Nhấp Tab Slide Show, trong nhóm Setup nhấp chọn Hide Slide", "Chọn Slide muốn ẩn; Nhấp Tab Design, trong nhóm Variants nhấp chọn Hide Slide", "Chọn Slide muốn ẩn; Nhấp Tab View, trong nhóm Show nhấp chọn Hide Slide"], "correct": 1}, {"q": "Các đối số của hàm trong bảng tính Excel được ngăn cách với nhau bởi dấu:", "a": ["dấu hỏi \"?\"", "dấu phẩy \",\"", "Tùy thuộc vào sự lựa chọn của người sử dụng", "dấu chấm phẩy \";\""], "correct": 2}, {"q": "Để tạo thêm nút hành động (Action Buttons) vào Slide hiện hành, ta thực hiện", "a": ["Chọn Insert; nhấp chọn Shapes trong nhóm Illustrations; Chọn Action Buttons", "Chọn Home; nhấp chọn Shapes trong nhóm Editing; Chọn Action Buttons", "Chọn Design; nhấp chọn Action Buttons trong nhóm Customize", "chọn Slide Show; nhấp chọn Action Buttons trong nhóm Set Up"], "correct": 0}, {"q": "Để chuyển đổi FONT chữ bạn dùng phần mềm nào sau đây:", "a": ["Unikey", "MS Word", "Foxit reader", "MS Paint"], "correct": 0}, {"q": "Cho biết kết quả của công thức: =REPLACE(\"Ngonngulaptrinh\", 10, 3, \"chuong\")", "a": ["Ngonnguchuongtrinh", "Ngonngulachuonginh", "Tất cả đều sai", "Ngonnguchuonginh"], "correct": 1}, {"q": "Cho dữ liệu ở các ô như sau: A1=\"2\"; A2=\"A\", A3=\"5\"; A4 không có dữ liệu; A5=\"B\"; A6=\"C\". Cho biết kết quả của công thức: =COUNT(A1:A6)", "a": ["0", "4", "3", "5"], "correct": 0}, {"q": "Trong MS PowerPoint, các Slide đã được tạo hiệu ứng hoạt hình (Animation) nhưng lúc trình chiếu ta không muốn chiếu những thuộc tính hoạt hình, thực hiện như sau", "a": ["Chọn Tab Animations; Chọn Animation Pane trong nhóm lệnh Advanced Animation; trong mục Show Option đánh dấu chọn vào khung Show without animation", "Cả hai cách (vào Tab Animations và vào Tab Slide Show -> Set Up Slide Show) đều sai", "Cả hai cách (vào Tab Animations và vào Tab Slide Show -> Set Up Slide Show) đều đúng", "Chọn Tab Slide Show; Nhấp chọn Set Up Slide Show trong nhóm lệnh Set Up; trong mục Show Option của hộp thoại Set Up Slide Show đánh dấu chọn vào khung Show without animation"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =IF(OR(5>3,AND(10>5,15>=20)),\"GT1\",\"GT2\")", "a": ["GT2", "Thông báo lỗi", "GT1", "Kết quả khác"], "correct": 2}, {"q": "Để đọc được tập tin có định dạng (*.PDF) ta sử dụng những phần mềm nào sau đây:", "a": ["Microsoft Word", "Foxit Reader", "Microsoft Powerpoint", "Microsoft Excel"], "correct": 1}, {"q": "Trong MS PowerPoint, Ở chế độ Slide Show muốn trở về Slide trước đó, ta thực hiện", "a": ["Tất cả đúng", "Gõ phím P trên bàn phím", "Nhấp chuột phải và chọn Previous", "Gõ phím Pg Up trên bàn phím"], "correct": 0}, {"q": "Trong cửa sổ Windows explore, nhấn giữ phím nào khi muốn chọn nhiều đối tượng liên tiếp nhau:", "a": ["Nhấn phím Enter", "Nhấn phím Shift", "Nhấn phím Tab", "Nhấn phím Ctrl"], "correct": 1}, {"q": "Để cài đặt thêm các bộ Font trong môi trường Windows, ta dùng chức năng:", "a": ["Desktop of Control Panel", "Fonts of Control Panel", "Tất cả đều sai", "System of Control Panel"], "correct": 1}, {"q": "Chọn câu phát biểu đúng về Slide có chèn theo đoạn phim Video", "a": ["Ở chế độ màn hình Slide Sorter, đoạn phim (Video) có thể xem được nhưng không xóa được", "Ở chế độ trình chiếu (Slide Show), đoạn phim (Video) có thể điều khiển được", "Ở chế độ màn hình Normal, đoạn phim (Video) không thể xem được", "Ở chế độ trình chiếu (Slide Show), đoạn phim (Video) phải được chiếu từ đầu đến hết"], "correct": 1}, {"q": "Giả sử trong bài thuyết trình của MS PowerPoint có tất cả 15 Slide, nhưng chỉ muốn trình chiếu (Slide Show) từ Slide số 5 đến Slide số 10, thực hiện như sau", "a": ["Chỉ có thể thực hiện được từ trang hiện hành (Current Slide) cho tới trang cuối của bài thuyết trình", "Không thể thực hiện được", "Chọn Tab Slide Show; Chọn Set Up Slide Show trong nhóm lệnh Set Up; đặt From 5 To 10", "Chọn Tab Slide Show; Nhấp chọn Set Up Slide Show trong nhóm lệnh Set Up; trong mục Show slides của hộp thoại Set Up Slide Show; đặt From 5 To 10"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =IF(LEFT(\"Camau\",1)=\"A\",\"BACLIEU\",\"VINH LONG\")", "a": ["C", "BACLIEU", "Thông báo lỗi", "VINHLONG"], "correct": 3}, {"q": "Hệ điều hành nào dưới đây không phải là hệ điều hành đa nhiệm:", "a": ["Tất cả đều sai", "MS-DOS", "Unix", "Windows 8"], "correct": 1}, {"q": "Chọn câu phát biểu sai về biểu bảng (Table) ở chế độ màn hình Normal của MS PowerPoint", "a": ["Có thể xoay hướng chữ trong một ô", "Có thể thêm một hay nhiều cột ở bên phải cột hiện hành", "Có thể thêm một hay nhiều cột ở bên trái cột hiện hành", "Không thể thêm một hay nhiều dòng ở trên dòng hiện hành"], "correct": 3}, {"q": "Cho dữ liệu các ô: B1=8,B2=5,B3=6,B4=9, Cho biết kết quả của công thức: =RANK(B1,B1:B4,0)", "a": ["8", "3", "1", "2"], "correct": 3}, {"q": "Trong MS PowerPoint, muốn bật/tắt các đường lưới (Gridlines) trong các Slide của bài thuyết trình, thực hiện như sau", "a": ["Chọn Tab View, nhấp chọn/bỏ chọn vào ô vuông trước lệnh Gridlines trong nhóm lệnh Show", "Chọn Tab Insert, nhấp chọn lệnh Gridlines trong nhóm lệnh Text", "Trong MS PowerPoint không thể thực hiện được thao tác bật/tắt các đường lưới (Gridlines) trong các Slide của bài thuyết trình", "Chọn Tab Design, nhấp chọn vào ô vuông trước lệnh Gridlines trong nhóm lệnh Customize"], "correct": 0}, {"q": "Trong MS PowerPoint, muốn sử dụng chức năng thay thế một số ký tự này thành những ký tự khác, ta thực hiện", "a": ["Trong MS PowerPoint không có chức năng thay thế ký tự", "Chọn Tab Home; Chọn Replace trong nhóm Editing", "Chọn Tab View Chọn Replace trong nhóm Show", "Chọn Tab Insert Chọn Replace trong nhóm Text"], "correct": 1}, {"q": "Trong MS Word, các kí hiệu ' @ & 7 ... được sử dụng từ nhóm lệnh:", "a": ["Insert; Pictures", "Insert; Symbol", "Insert; Shapes", "Home; Symbol"], "correct": 1}, {"q": "Ở chế độ màn hình Normal của MS powerPoint, muốn bật hoặc tắt thước đứng (vertical ruler) ta thực hiện", "a": ["Chọn Tab File\\Options\\Advanced; Trong phần Display, chọn hoặc bỏ chọn Show vertical ruler", "Chọn Tab View; Trong nhóm Show, chọn hoặc bỏ chọn vertical ruler", "Trong MS PowerPoint không có thước đứng (vertical ruler)", "Chọn Tab File\\General; Chọn hoặc bỏ chọn Show vertical ruler"], "correct": 0}, {"q": "Tại ô C4 chứa công thức =A$1+$C2, copy ô C4 và dán vào ô F7, tại ô F7 chứa công thức:", "a": ["=0", "F7", "=D$1+$C5.", "=D$4+$F5"], "correct": 2}, {"q": "Trong MS Excel, hàm OR là hàm thuộc lớp:", "a": ["Hàm Toán học", "Hàm Logic", "Hàm xử lý chuỗi", "Hàm tìm kiếm"], "correct": 1}, {"q": "Muốn xem thử kết quả của các đối tượng trong Slide vừa được tạo hiệu ứng hoạt hình (Animation) trong chế độ thể hiện màn hình Normal, thực hiện như sau", "a": ["Chọn Tab View, chọn lệnh Preview trong nhóm lệnh Show", "Không thể xem thử kết quả của các đối tượng trong Slide vừa được tạo hiệu ứng hoạt hình (Animation) trong chế độ thể hiện màn hình Normal", "Chọn Tab Animations, trong nhóm Preview nhấp chọn lệnh view", "Chọn Tab Animations, trong nhóm Preview nhấp chọn lệnh Preview"], "correct": 3}, {"q": "Muốn sắp xếp dữ liệu trong Excel, ta chọn nhóm lệnh:", "a": ["Data; Filter", "Home; Sort", "Sort; Data", "Data; Sort"], "correct": 3}, {"q": "Trong MS PowerPoint, muốn xóa bỏ liên kết Hyperlink cho đối tượng trong Slide đang mở, ta chọn đối tượng muốn xóa bỏ liên kết", "a": ["Nhấp chuột phải; chọn Remove", "Nhấp chuột phải; chọn Remove Hyperlink", "Nhấp chuột phải; chọn Delete", "Nhấp chuột phải; chọn Delete Hyperlink"], "correct": 1}, {"q": "Chọn câu phát biểu đúng về MS PowerPoint", "a": ["Không tạo SmartArt vào Slide được", "Không tạo được ký tự DropCap trong Slide", "Không tạo được chữ nghệ thuật WordArt trong Slide", "Không sử dụng được chức năng AutoCorrect trong Slide"], "correct": 1}, {"q": "Trong MS Excel, muốn chuyển đổi nhanh qua lại giữa địa chỉ tương đối, tuyệt đối và bán tuyệt đối trong công thức, ta sử dụng:", "a": ["Phím F2", "Tổ hợp phím Shift + F3", "Tổ hợp phím Shift + F5", "Phím F4"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =FIND(\"a\",\"CHAOban\",1)", "a": ["6", "3", "Kết quả là:", "2"], "correct": 0}, {"q": "Internet Explorer là:", "a": ["Trình duyệt Web dùng để hiển thị các trang web trên Internet", "Một chuẩn mạng cục bộ", "Là phần mềm hệ thống", "Thiết bị kết nối mạng"], "correct": 0}, {"q": "Thao tác nào sau đây được dùng để chọn nhiều đối tượng không liên tiếp nhau trong hệ điều hành Windows:", "a": ["Nhấn phím Shift và chọn từng đối tượng", "Nhấn phím Ctrl và chọn từng đối tượng", "Nháy chuột phải vào từng đối tượng", "Nháy chuột vào từng đối tượng"], "correct": 1}, {"q": "Cho biết kết quả của công thức: =LEFT(\"A001\",2)=\"A\"", "a": ["TRUE", "A", "FALSE", "Công thức sai"], "correct": 2}, {"q": "Trong MS PowerPoint, Ở chế độ màn hình Normal, trong Slide có biểu bảng (Table), muốn điều chỉnh một số dòng trong bảng có chiều đều nhau, ta thực hiện", "a": ["Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Chọn Design trong Table Tools; Chọn Distribute Rows trong nhóm Table Style Options", "Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Chọn Layout trong Table Tools; Chọn Distribute Rows trong nhóm Cell Size", "Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Nhấp chuột phải; Chọn Distribute Rows", "Tất cả đều sai"], "correct": 1}, {"q": "Trong MS Excel, trong các dạng địa chỉ sau đây, địa chỉ nào là địa chỉ tuyệt đối tại cột, tương đối tại hàng:", "a": ["$B$1:$D$10", "B$1: $D$10", "$B1: $D10", "B$1: D$10"], "correct": 2}, {"q": "Trong MS PowerPoint, chọn câu phát biểu đúng về Slide bị ẩn (Hide)", "a": ["Khi một Slide được đặt thuộc tính ẩn, toàn bộ nội dung của Slide đó sẽ bị mã hóa không đọc được nội dung trong Slide đó nữa", "Khi một Slide được đặt thuộc tính ẩn, sẽ không xóa bỏ được Slide đó nữa", "Khi một Slide được đặt thuộc tính ẩn, sẽ không nhìn thấy Slide đó trong chế độ trình chiếu Slide Show", "Khi một Slide được đặt thuộc tính ẩn, sẽ không nhìn thấy Slide đó nữa"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau: =IF(25 >= 0, SQRT(25), \"So am\")", "a": ["5", "So am", "Thông báo lỗi", "SQRT(25)"], "correct": 0}, {"q": "Muốn thay đổi các thông số hệ thống trong hệ điều hành Windows như múi giờ, đơn vị tiền tệ, cách viết số, ... ta sử dụng chương trình nào trong các chương trình sau:", "a": ["Control Setting", "System Tools", "Control Panel", "Microsoft Paint"], "correct": 2}, {"q": "Cho biết kết quả của công thức: =ROUND(PRODUCT(2,3,4)/5)", "a": ["5", "24", "Thông báo lỗi", "4"], "correct": 2}, {"q": "Giả sử có 2 cửa sổ MS powerPoint đang được mở; muốn đặt 2 cửa sổ nằm ở 2 bên màn hình, thực hiện như sau", "a": ["Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Show windows Stacked", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Cascade windows", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Switch Windows", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Show windows side by side"], "correct": 3}, {"q": "Để lựa chọn các vùng không liền kề nhau trong bảng tính Excel, ta cần sử dụng chuột kết hợp với phím nào:", "a": ["Shift", "Ctrl và Shift", "Alt", "Ctrl"], "correct": 3}, {"q": "Trong Excel, tại ô A2 có giá trị là dãy ký tự “TINHOC”. Tại ô B2 gõ công thức =RIGHT(A2,3) thì nhận được kết quả:", "a": ["TIN", "COH", "HOC", "3"], "correct": 2}, {"q": "Trong MS PowerPoint, các thao tác để tạo liên kết Hyperlink cho đối tượng trong Slide đang mở, ta chọn đối tượng muốn tạo liên kết", "a": ["Chọn Tab View; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Insert; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Design; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Data; nhắp chọn Hyperlink trong nhóm Links"], "correct": 1}, {"q": "Trong MS PowerPoint, thao tác Chọn File\\Close dùng để", "a": ["Đóng cửa sổ hiện hành và thoát khỏi MS PowerPoint", "Thoát khỏi MS PowerPoint", "Đóng tất cả các cửa sổ của MS PowerPoint", "Đóng cửa sổ hiện hành nhưng không thoát khỏi MS PowerPoint"], "correct": 3}, {"q": "Trong MS PowerPoint, muốn bật/tắt thước đứng và thước ngang ta chọn", "a": ["Tab Home; trong nhóm Show; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab Design; trong nhóm Customize; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab View; trong nhóm Show; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab Insert; trong nhóm Slides; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler"], "correct": 2}, {"q": "Trong bảng tính Excel, tại ô A2 có sẵn giá trị chuỗi \"Tin hoc\" , ô B2 có giá trị số 2008 . Tại ô C2 gõ vào công thức =A2+B2 thì nhận được kết quả:", "a": ["2008", "Tin hoc", "Tin hoc2008", "Công thức sai"], "correct": 3}, {"q": "Cho biết kết quả của công thức: =ROUND(147.415,-1)", "a": ["150", "147.4", "147", "140"], "correct": 0}, {"q": "Chọn câu phát biểu đúng về tập tin được đặt mật khẩu của MS PowerPoint (.pptx)", "a": ["Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nhưng không cho phép sửa đổi nội dung; Khi lưu tập tin với tên khác (Save As) thì sẽ sửa đổi được nội dung", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung nhưng không cho phép cập nhật, sửa đổi nội dung đồng nhưng khi cho thể hiện ở chế độ màn hình Slide Sorter sẽ sửa đổi được nội dung", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung của bài thuyết trình nhưng không cho phép cập nhật, sửa đổi nội dung, đồng thời cũng không cho phép lưu tập tin với tên khác (Save As)", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung nhưng không cho phép cập nhật, sửa đổi nội dung đồng thời cũng không cho phép thực hiện trình chiếu ở chế độ Slide Show"], "correct": 2}, {"q": "Muốn chuyển một tập tin của PowerPoint (.pptx) sang .pdf ta thực hiện", "a": ["Tab File; chọn Share; nhắp Publish Slide; chọn PDF/XPS", "Tab View; chọn Create PDF/XPS trong mục Show", "Tab File; chọn Export; nhấp Create PDF/XPS; Nhập tên file trong mục File name; nhắp Publish", "Tab File; chọn Options; nhấp Save files in format PDF/XPS; Nhập tên file trong mục File name; nhắp nút lệnh Save"], "correct": 2}, {"q": "Trong bảng tính MS Excel, cho biết kết quả của công thức: =MAX(3,14,ABS(- 25),5)", "a": ["14", "3", "25", "5"], "correct": 2}, {"q": "Cho biết kết quả của công thức: =YEAR(TODAY( ))", "a": ["Tùy thuộc vào giá trị ngày tháng (date) của hệ thống máy tính", "1900", "2016", "11/06/2016"], "correct": 0}, {"q": "Trong MS PowerPoint, tổ hợp phím gõ tắt nào để tạo liên kết Hyperlink cho đối tượng trong Slide đang mở, ta chọn đối tượng muốn tạo liên kết", "a": ["Gõ tổ hợp phím tắt Ctrl+H", "Gõ tổ hợp phím tắt Alt+L", "Gõ tổ hợp phím tắt Alt+K", "Gõ tổ hợp phím tắt Ctrl+K"], "correct": 3}, {"q": "Chọn câu phát biểu đúng về biểu bảng (Table) ở chế độ màn hình Slide Show của MS PowerPoint", "a": ["Có thể ghép các ô đã được chọn thành một ô trong khi đang trình chiếu", "Có thể xóa bảng khi đang trình chiếu", "Có thể chọn thuộc tính ẩn bảng khi đang trình chiếu", "Không thể xóa dòng, xóa cột hay xóa cả bảng khi đang trình chiếu"], "correct": 3}, {"q": "Trong bài thuyết trình của MS PowerPoint, có tất cả 15 Slide, muốn in các Slide số 2, Slide số 5, và các Slide từ 11 đến 15, thực hiện như sau", "a": ["Chọn Tab Home; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2,5, 11- 15", "Chọn Tab File\\Print; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2, 5, 11-15", "Chọn Tab File\\Print; trong phần Settings chọn Handouts, nhập vào số các Slide cần in vào mục Slide Layout như sau: 2, 5, 11-15", "Chọn Tab File\\Print; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2-5, 11-15"], "correct": 1}, {"q": "Cho biết phím chức năng dùng để chuyển qua lại các cửa sổ đang mở trong Windows:", "a": ["Shift + Tab", "Alt + Enter", "Alt + Tab", "Ctrl + Tab"], "correct": 2}, {"q": "Cho dữ liệu các ô: B1=\"Toan\", B2=\"Van\", B3=\"Ngoai Ngu\", B4=\"Tin Hoc\". Cho biết kết quả của công thức: =CHOOSE(3,B1,B2,B3,B4)", "a": ["Tin Hoc", "Van", "Ngoai Ngu", "Toan"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau: =IF(4 >5, 5)", "a": ["5", "FALSE", "TRUE", "4"], "correct": 1}, {"q": "Trong MS PowerPoint, chọn câu phát biểu sai", "a": ["Trong chế độ thể hiện màn hình Slide Sorter chỉ nhìn được tối đa 32 Slide", "Trong chế độ thể hiện màn hình Slide Sorter không thực hiện được việc tạo hiệu ứng hoạt hình (Animations) cho từng đối tượng của một Slide", "Trong chế độ thể hiện màn hình Slide Sorter để xóa Slide bằng cách nhắp chuột phải tại Slide muốn xóa, chọn Delete Slide", "Trong chế độ thể hiện màn hình Slide Sorter để xóa Slide bằng cách nhắp chọn Slide muốn xóa, gõ phím Delete trên bàn phím"], "correct": 0}, {"q": "Trong MS PowerPoint, trong Slide có biểu bảng (Table), ở chế độ màn hình Normal, muốn ghép các ô đã được chọn thành một ô, ta thực hiện", "a": ["Chọn các ô cần ghép lại thành một ô, nhắp chuột phải và chọn Merge Cells", "Cả hai cách (nhắp chuột phải chọn Merge Cells và vào Table Tools -> Layout -> Merge Cells) đều sai", "Cả hai cách (nhắp chuột phải chọn Merge Cells và vào Table Tools -> Layout -> Merge Cells) đều đúng", "Chọn các ô cần ghép lại thành một ô, chọn Layout trong Table Tools; Chọn Merge Cells trong nhóm lệnh Merge"], "correct": 2}, {"q": "Cho biết kết quả của công thức: =INT(123.56,3)", "a": ["124", "123.6", "123.5", "Thông báo lỗi"], "correct": 3}, {"q": "Khi đang ở chế độ trình chiếu (Slide Show), muốn nhìn thấy trước Slide kế tiếp ta thực hiện", "a": ["Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Show Presenter View", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Show Next", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn See Next Slide", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Screen; chọn Show New"], "correct": 0}, {"q": "Trong bảng tính Excel, tại ô A2 có sẵn giá trị số 10; Tại ô B2 gõ vào công thức =PRODUCT(A2,5) thì nhận được kết quả:", "a": ["10", "2", "50", "Trả về:"], "correct": 2}, {"q": "Trong MS PowerPoint, nếu chọn một số trang (Slide) nào đó trong bài thuyết trình để thực hiện việc trình chiếu, ta thực hiện", "a": ["Chọn Tab Slide Show; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Chọn Custom Shows; Nhắp lệnh New; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Define Custom Show", "Chọn Tab View; Chọn lệnh Custom Slide trong nhóm lệnh Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Define Custom Show", "Chọn Tab View; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Custom Show", "Chọn Tab Slide Show; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Custom Show"], "correct": 0}, {"q": "Cho biết kết quả của công thức sau: =MATCH(5,{3,5,7,8},1)", "a": ["3", "2", "Thông báo lỗi", "1"], "correct": 1}, {"q": "Cho biết kết quả của công thức sau: =MID(\"Dai hoc-Can Tho\",7,LEN(\"Dai hoc\")-10)", "a": ["-Ca", "Thông báo lỗi", "hoc", "Tho"], "correct": 1}, {"q": "Cho biết kết quả của công thức: =2^3 - INT(-7.78) + ROUND(-5.6, -1) + MOD(14,3)", "a": ["13", "12", "8", "7"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau: =IF(\"m\" > \"a\",\"Lon hon\", \"Nho hon\")", "a": ["TRUE", "FALSE", "Nho hon", "Lon hon"], "correct": 3}, {"q": "Hệ điều hành Windows có khả năng tự động nhận biết các thiết bị phần cứng và tự động cài đặt cấu hình của các thiết bị, đây là chức năng", "a": ["Auto Update", "Desktop", "Plug and Play", "Windows Explorer"], "correct": 2}, {"q": "Cho biết kết quả của công thức: =MATCH(5,{3,7,5,8},0)", "a": ["1", "Thông báo lỗi", "2", "3"], "correct": 3}, {"q": "Chọn câu phát biểu sai về Slide Master", "a": ["Không thể tạo được thuộc tính hoạt hình cho các đối tượng trong Slide Master", "Dùng Slide Master tạo bản trình chiếu với kiểu dáng có tính nhất quán về hình thức định dạng", "Nơi qui định tất cả các mẫu định dạng của các Slide", "Khi thay đổi các thuộc tính của Slide Master thì các thay đổi đó sẽ có hiệu lực với các Slide trong bản trình chiếu"], "correct": 0}, {"q": "Khi đang ở chế độ trình chiếu (Slide Show), muốn xóa Slide đang xem, ta thực hiện", "a": ["Nhắp chuột phải; chọn Custom Show; chọn Clear", "Tất cả sai", "Nhắp chuột phải; chọn Pointer Options; chọn Eraser", "Nhắp chuột phải; chọn Delete Slide"], "correct": 1}, {"q": "Trong MS PowerPoint, muốn nhập dữ liệu dạng công thức toán học, ta thực hiện", "a": ["Chọn Tab Home; Trong nhóm lệnh Editing nhắp chọn Object; chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Insert; Trong nhóm lệnh Text nhắp chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Insert; Trong nhóm lệnh Text nhắp chọn Object; chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Home; Trong nhóm lệnh Editing nhắp chọn Microsoft Equation 3.0 trong hộp thoại Insert Object"], "correct": 2}, {"q": "Trong MS PowerPoint, để tạo hiệu ứng hoạt hình cho các đối tượng trên Slide", "a": ["Chọn đối tượng; Nhắp chuột phải; Chọn Format Shape...", "Chọn đối tượng; Transitions; Chọn kiểu hoạt hình trong nhóm Transition to This Slide", "Chọn đối tượng; Nhắp chọn Tab Animations; Chọn kiểu hoạt hình trong nhóm Animation", "Chọn đối tượng; Design Chọn kiểu hoạt hình trong nhóm Animation"], "correct": 2}, {"q": "Cho biết kết quả của công thức sau: =IF(OR(12>10, -15<-13), \"THI A\", \"THI B\")", "a": ["THI B", "Thông báo lỗi", "TRUE", "THI A"], "correct": 3}, {"q": "Chọn câu phát biểu đúng về việc tạo hiệu ứng hoạt hình (Animations) cho các đối tượng trong Slide", "a": ["Tạo hiệu ứng hoạt hình (Animations) nhằm nhấn mạnh hoặc gây chú ý cho người xem", "Tạo hiệu ứng hoạt hình (Animations) nhằm giúp người xem hiểu được từng bước của một tiến trình", "Tạo hiệu ứng hoạt hình (Animations) nhằm giúp bài thuyết trình trở nên sinh động hơn", "Tất cả đều đúng"], "correct": 3}, {"q": "Khi nhập dữ liệu vào bảng tính Excel thì:", "a": ["Dữ liệu kiểu ký tự sẽ mặc định căn lề trái", "Dữ liệu kiểu thời gian sẽ mặc định căn lề trái", "Dữ liệu kiểu ngày tháng sẽ mặc định căn lề trái", "Dữ liệu kiểu số sẽ mặc định căn lề trái"], "correct": 0}, {"q": "Virus tin học là gì ?", "a": ["Tất cả đều đúng", "Có khả năng phá hoại đối với các sản phẩm tin học", "Là một chương trình máy tính do con người tạo ra", "Có khả năng tự dấu kín, tự sao chép để lây lan"], "correct": 0}, {"q": "Trong MS PowerPoint, tổ hợp phím gõ tắt nào để thêm 1 Slide giống hệt Slide trước?", "a": ["Alt+I+D", "Ctrl+T+A", "Alt+Shift+D", "Ctrl+Alt+D"], "correct": 0}, {"q": "Trong khi đang ở chế độ Slide Show muốn ngưng trình chiếu chuyển về chế độ màn hình ban đầu trước khi trình chiếu", "a": ["Nhấp chuột phải tại vị trí bất kỳ trên Slide; chọn See All Slides", "Không chuyển về chế độ màn hình ban đầu được", "Nhấp chuột phải tại vị trí bất kỳ trên Slide; chọn Exit", "Nhấp chuột phải tại vị trí bất kỳ trên Slide; chọn End Show"], "correct": 3}, {"q": "Chèn thêm một đoạn phim Video có sẵn trong máy tính cá nhân vào Slide của bài thuyết trình trong MS PowerPoint thực hiện như sau", "a": ["Chọn Tab Design; nhấp chọn Video trong nhóm lệnh Customize; Open Video...", "Chọn Tab Design; nhấp chọn Video trong nhóm lệnh Media; chọn tiếp Video on My PC...", "Chọn Tab Insert; nhấp chọn Video trong nhóm lệnh Media; chọn tiếp Video on My PC...", "Chọn Tab Insert; nhấp chọn Video trong nhóm lệnh Links; Open Video..."], "correct": 2}, {"q": "Cho dữ liệu ở các ô như sau: A1=\"2\"; A2=\"A\", A3=\"5\"; A4 không có dữ liệu; A5=\"B\"; A6=\"C\". Cho biết kết quả của công thức: =COUNTBLANK(A1:A6)", "a": ["1", "2", "5", "3"], "correct": 0}, {"q": "Trong MS PowerPoint, để tạo màu nền cho một Slide trong bài thuyết trình đang mở ta thực hiện", "a": ["Home; nhấp chuột chọn mẫu có sẵn trong nhóm Themes trong nhóm Customize", "Insert; nhấp chuột chọn mẫu có sẵn trong nhóm Themes trong nhóm Customize", "Tab Design; nhấp chuột chọn Format Background trong nhóm Customize", "Insert; nhấp chuột chọn Format Background trong nhóm Customize"], "correct": 2}];
+
+const EXAM_SIZE = 40;
+const EXAM_DURATION_SECONDS = 30 * 60; // 30 phút
+
+let currentExam = [];
+let userAnswers = {};
+let isSubmitted = false;
+let isRetryMode = false;
+let timeLeft = EXAM_DURATION_SECONDS;
+let timerInterval = null;
+
+// Sound synthesizer using Web Audio API (không cần file âm thanh ngoài)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    const now = audioCtx.currentTime;
+    if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+    } else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+    } else if (type === 'warn') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+    }
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function prepareShuffledQuestion(rawQ) {
+    const optionsWithFlag = rawQ.a.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawQ.correct
+    }));
+    const shuffledOpts = shuffleArray(optionsWithFlag);
+    return {
+        q: rawQ.q,
+        options: shuffledOpts.map(o => o.text),
+        correctIndex: shuffledOpts.findIndex(o => o.isCorrect)
+    };
+}
+
+function startNewRandomExam() {
+    isRetryMode = false;
+    document.getElementById('mode-subtitle').textContent = `Đề ngẫu nhiên ${EXAM_SIZE} câu • Ngân hàng ${QUESTION_BANK.length} câu chuẩn hóa`;
+    
+    const selectedRaw = shuffleArray(QUESTION_BANK).slice(0, EXAM_SIZE);
+    currentExam = selectedRaw.map(prepareShuffledQuestion);
+    
+    resetExamState(EXAM_DURATION_SECONDS);
+    renderExam();
+    showToast("🎲 Đã tạo đề thi mới gồm 40 câu ngẫu nhiên!");
+}
+
+function resetExamState(seconds) {
+    userAnswers = {};
+    isSubmitted = false;
+    timeLeft = seconds;
+    
+    document.getElementById('result-banner').style.display = 'none';
+    document.getElementById('btn-submit').style.display = 'flex';
+    document.getElementById('btn-retry-wrong').style.display = 'none';
+    
+    updateProgress();
+    startTimer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+        if (isSubmitted) {
+            clearInterval(timerInterval);
+            return;
+        }
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showToast("⏰ Hết thời gian làm bài! Hệ thống tự động nộp bài.");
+            submitExam(true);
+        }
+    }, 1000);
+}
+
+function updateTimerUI() {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    document.getElementById('timer-display').textContent = display;
+
+    const pill = document.getElementById('timer-pill');
+    pill.classList.remove('warning', 'danger');
+    if (timeLeft <= 60) {
+        pill.classList.add('danger');
+    } else if (timeLeft <= 300) {
+        pill.classList.add('warning');
+    }
+}
+
+function renderExam() {
+    const container = document.getElementById('questions-container');
+    const navGrid = document.getElementById('nav-grid');
+    
+    let qHTML = '';
+    let navHTML = '';
+
+    currentExam.forEach((item, qIdx) => {
+        const delay = Math.min(qIdx * 0.025, 0.6);
+        qHTML += `
+            <div class="question-card" id="q-card-${qIdx}" style="animation-delay: ${delay}s">
+                <div class="q-header">
+                    <span class="q-badge">Câu ${qIdx + 1}</span>
+                    <div class="q-title">${item.q}</div>
+                </div>
+                <div class="options-grid">
+        `;
+
+        item.options.forEach((optText, oIdx) => {
+            const letter = String.fromCharCode(65 + oIdx); // A, B, C, D
+            qHTML += `
+                <label class="option-item" id="opt-${qIdx}-${oIdx}" onclick="selectOption(${qIdx}, ${oIdx})">
+                    <input type="radio" name="q_${qIdx}" value="${oIdx}">
+                    <span class="option-letter">${letter}</span>
+                    <span class="option-text">${optText}</span>
+                </label>
+            `;
+        });
+
+        qHTML += `
+                </div>
+            </div>
+        `;
+
+        navHTML += `
+            <button class="nav-dot" id="nav-${qIdx}" onclick="scrollToQuestion(${qIdx})">${qIdx + 1}</button>
+        `;
+    });
+
+    container.innerHTML = qHTML;
+    navGrid.innerHTML = navHTML;
+    document.getElementById('total-count').textContent = currentExam.length;
+    updateProgress();
+}
+
+function selectOption(qIdx, oIdx) {
+    if (isSubmitted) return;
+    playTone('click');
+    
+    userAnswers[qIdx] = oIdx;
+
+    // Update UI options
+    for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`opt-${qIdx}-${i}`);
+        if (el) el.classList.remove('selected');
+    }
+    const selectedEl = document.getElementById(`opt-${qIdx}-${oIdx}`);
+    if (selectedEl) selectedEl.classList.add('selected');
+
+    // Update nav dot
+    const navDot = document.getElementById(`nav-${qIdx}`);
+    if (navDot) navDot.classList.add('answered');
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const total = currentExam.length;
+    const answered = Object.keys(userAnswers).length;
+    document.getElementById('answered-count').textContent = answered;
+    document.getElementById('sidebar-ratio').textContent = `${answered}/${total}`;
+    
+    const pct = total > 0 ? (answered / total) * 100 : 0;
+    document.getElementById('progress-fill').style.width = `${pct}%`;
+}
+
+function scrollToQuestion(qIdx) {
+    const card = document.getElementById(`q-card-${qIdx}`);
+    if (card) {
+        const y = card.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+}
+
+function submitExam(isAuto = false) {
+    if (isSubmitted) return;
+
+    const unanswered = currentExam.length - Object.keys(userAnswers).length;
+    if (!isAuto && unanswered > 0) {
+        const confirmSubmit = confirm(`Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài không?`);
+        if (!confirmSubmit) return;
+    }
+
+    isSubmitted = true;
+    clearInterval(timerInterval);
+
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    currentExam.forEach((item, qIdx) => {
+        const chosen = userAnswers[qIdx];
+        const correct = item.correctIndex;
+        const navDot = document.getElementById(`nav-${qIdx}`);
+
+        // Highlight correct answer
+        const correctOpt = document.getElementById(`opt-${qIdx}-${correct}`);
+        if (correctOpt) correctOpt.classList.add('correct');
+
+        if (chosen === correct) {
+            correctCount++;
+            if (navDot) navDot.classList.add('nav-correct');
+        } else {
+            wrongCount++;
+            if (chosen !== undefined) {
+                const wrongOpt = document.getElementById(`opt-${qIdx}-${chosen}`);
+                if (wrongOpt) wrongOpt.classList.add('wrong');
+            }
+            if (navDot) navDot.classList.add('nav-wrong');
+        }
+    });
+
+    // Calculate time spent
+    const totalAllocated = isRetryMode ? Math.max(60, currentExam.length * 45) : EXAM_DURATION_SECONDS;
+    const spentSeconds = Math.max(0, totalAllocated - timeLeft);
+    const spentMins = Math.floor(spentSeconds / 60);
+    const spentSecs = spentSeconds % 60;
+    const timeSpentStr = `${String(spentMins).padStart(2, '0')}:${String(spentSecs).padStart(2, '0')}`;
+
+    // Show Result Banner
+    const banner = document.getElementById('result-banner');
+    banner.style.display = 'block';
+    document.getElementById('score-text').textContent = `${correctCount} / ${currentExam.length}`;
+    document.getElementById('stat-correct').textContent = correctCount;
+    document.getElementById('stat-wrong').textContent = wrongCount;
+    document.getElementById('stat-time').textContent = timeSpentStr;
+
+    const ratio = correctCount / currentExam.length;
+    const msgEl = document.getElementById('result-message');
+    if (ratio === 1) {
+        msgEl.textContent = "🏆 Xuất sắc tuyệt đối! Bạn đã nắm vững toàn bộ kiến thức của đề thi này!";
+        playTone('success');
+        launchConfetti();
+    } else if (ratio >= 0.8) {
+        msgEl.textContent = "🎉 Chúc mừng! Bạn đã đạt kết quả rất tốt (trên 80%). Hãy ôn lại vài câu sai để đạt điểm tối đa nhé!";
+        playTone('success');
+        launchConfetti();
+    } else if (ratio >= 0.5) {
+        msgEl.textContent = "👍 Khá tốt! Bạn đã vượt qua mức trung bình. Bấm 'Làm lại các câu sai' để củng cố ngay nhé.";
+        playTone('click');
+    } else {
+        msgEl.textContent = "💪 Cần cố gắng thêm! Hãy bấm nút 'Làm lại các câu sai' bên phải để luyện tập lại những câu chưa đúng.";
+        playTone('warn');
+    }
+
+    document.getElementById('btn-submit').style.display = 'none';
+    if (wrongCount > 0) {
+        document.getElementById('btn-retry-wrong').style.display = 'flex';
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retryWrongQuestions() {
+    const wrongItems = [];
+    currentExam.forEach((item, qIdx) => {
+        if (userAnswers[qIdx] !== item.correctIndex) {
+            // Đảo lại vị trí 4 đáp án của câu sai để luyện nhớ bản chất
+            const rawFormat = {
+                q: item.q,
+                a: item.options,
+                correct: item.correctIndex
+            };
+            wrongItems.push(prepareShuffledQuestion(rawFormat));
+        }
+    });
+
+    if (wrongItems.length === 0) return;
+
+    isRetryMode = true;
+    currentExam = shuffleArray(wrongItems);
+    document.getElementById('mode-subtitle').textContent = `Chế độ ôn tập câu sai (${currentExam.length} câu) • Đã tráo lại đáp án`;
+
+    const retryTime = Math.max(60, currentExam.length * 45); // 45 giây mỗi câu sai
+    resetExamState(retryTime);
+    renderExam();
+    showToast(`🔄 Đã lọc ${currentExam.length} câu làm sai và tráo lại đáp án!`);
+}
+
+function launchConfetti() {
+    if (typeof confetti === 'function') {
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+    }
+}
+
+// Khởi tạo đề thi ngay khi mở/F5 trang web
+window.addEventListener('DOMContentLoaded', startNewRandomExam);
+</script>
+</body>
+</html>
